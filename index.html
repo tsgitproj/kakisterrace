@@ -1160,7 +1160,7 @@ const CFG=window.CLUBHOUSE||{};
 const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const dayOfTs=ts=>{const d=new Date(ts);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const shiftArr=(a,n)=>{a=Array.isArray(a)?a.slice(-7):[];while(a.length<7)a.unshift(0);for(let i=0;i<Math.min(7,Math.max(0,n));i++){a.shift();a.push(0)}return a};
-function blankMe(){return {id:'me',name:'You',skin:'#f1c27d',hair:'#5a3825',shirt:'#2f7dd1',hat:'none',hats:['none'],store:[],bricks:150,xp:0,steps:0,stepGoal:8000,treat:false,dayStreak:0,weekStreak:0,sessions:0,goal:3,
+function blankMe(){return {id:'me',name:'You',skin:'#f1c27d',hair:'#5a3825',shirt:'#2f7dd1',hat:'none',hats:['none'],store:[],bricks:2000,xp:0,steps:0,stepGoal:8000,treat:false,dayStreak:0,weekStreak:0,sessions:0,goal:3,
  mins:[0,0,0,0,0,0,0],cal:[0,0,0,0,0,0,0],kcalAll:0,today:0,recovery:false,freezeUsed:false,log:[],medals:[],red:[],shields:0,wish:null,user:'',room:null,
  pbs:{},claims:[],kudos:0,knockedOn:{},knocks:[],weeks:{},day:today(),week:isoWeek(new Date())}}
 function baseState(){const t=new Date(),o={v:5,dayNum:today(),me:blankMe(),friends:[],items:[],projs:{},ch:null,feed:[]};
