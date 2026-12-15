@@ -273,7 +273,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
 <section class="band playband"><div class="wrap play">
   <div class="stage" id="stage">
     <div id="placing" hidden></div>
-    <svg id="house" viewBox="0 -24 240 222" role="img" aria-label="The crew's pixel-art house with rooms, furniture and everyone's housemate characters">
+    <svg id="house" viewBox="0 -24 240 222" role="img" aria-label="The Kakis' pixel-art house with rooms, furniture and everyone's housemate characters">
       <g id="hs"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="avs"></g><g id="slots"></g>
     </svg>
     <div class="hl" id="hl"></div>
@@ -293,7 +293,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
     <div><h3>Workouts</h3><p>10 Bricks per session of 15 minutes or more, plus minutes × intensity (0.5, 1 or 1.5, taken from heart rate when synced). Your weekly streak adds up to +25%. Capped at 150 a day.</p></div>
     <div><h3>Milestones</h3><p>Personal bests earn 100 + 20 per % improved, up to 300, plus a medal for your room: gold at 10%+, silver at 4%+, bronze otherwise. It's all honour-based: log it and the Bricks land straight away.</p></div>
     <div><h3>Spending</h3><p>The shop sells decor and outfits instantly, amenities that take a day or two to build, and group builds everyone funds.</p></div>
-    <div><h3>Together</h3><p>If the whole crew hits their weekly goal, everyone gets +100. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
+    <div><h3>Together</h3><p>If all the Kakis hit their weekly goal, everyone gets +100. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
   </div>
   <p class="note">Simulated in this demo: the four friends, Strava, and the iOS Shortcut and Fitbit syncs. In the real app these would come from a shared database and the device APIs.</p>
 </div></footer>
@@ -336,7 +336,7 @@ const SHIRTS=['#2f7dd1','#ff5c8a','#1f5f63','#f0a030','#d9534f','#7fd37a','#1d2a
 const HATS={none:{name:'No hat',cost:0},headband:{name:'Sweatband',cost:20},beanie:{name:'Beanie',cost:25},cap:{name:'Running cap',cost:30},party:{name:'Party hat',cost:40},crown:{name:'PB crown',cost:150}};
 const MOODS={glow:'Glowing, full of energy',normal:'Feeling good',sleepy:'A bit sleepy',bed:'Worn out and napping'};
 const MOODLONG={glow:'On fire. Your housemate is bursting with energy.',normal:'Feeling good. Keep it rolling.',sleepy:'A bit sleepy. A short workout will perk you up.',bed:'Worn out and wants a nap. Any activity wakes you up.'};
-const CHS=[{t:'Crew distance: run or walk 120 km this week',g:120},{t:'Crew distance: run or walk 100 km this week',g:100},{t:'Crew distance: run or walk 150 km this week',g:150}];
+const CHS=[{t:'Kakis distance: run or walk 120 km this week',g:120},{t:'Kakis distance: run or walk 100 km this week',g:100},{t:'Kakis distance: run or walk 150 km this week',g:150}];
 const VTPL=[['Squat 110 kg × 3 (+5.2%)',204,'silver'],['10 km in 52:10 (+3.5%)',170,'bronze'],['First unassisted pull-up',100,'badge'],['Longest ride 82 km (+17.1%)',300,'gold'],['Bench press 80 kg × 1 (+3.2%)',164,'bronze']];
 const UNL={2:'terrace gym and spa'};
 
@@ -366,7 +366,7 @@ const CAT=[
  {id:'plant',name:'Potted fern',kind:'decor',slot:'floor',cost:40,w:13},
  {id:'poster',name:'Race poster',kind:'decor',slot:'wall',cost:30,w:12},
  {id:'clock',name:'Wall clock',kind:'decor',slot:'wall',cost:35,w:12,perk:'Wall clock for your own room (the living room has its world clocks)'},
- {id:'banner',name:'Crew pennant',kind:'decor',slot:'wall',cost:45,w:18},
+ {id:'banner',name:'Kakis pennant',kind:'decor',slot:'wall',cost:45,w:18},
  {id:'painting',name:'Mountain painting',kind:'decor',slot:'wall',cost:50,w:16},
  {id:'neon',name:'Neon sign',kind:'decor',slot:'wall',cost:90,w:18},
  {id:'lamp',name:'Floor lamp',kind:'decor',slot:'floor',cost:60,w:12},
@@ -378,7 +378,7 @@ const CAT=[
  {id:'cat',name:'House cat',kind:'decor',slot:'floor',cost:220,w:11},
  {id:'arcade',name:'Arcade cabinet',kind:'decor',slot:'floor',cost:260,w:14},
  {id:'mats',name:'Yoga corner',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:200,w:24,build:1,perk:'+5% Bricks on yoga sessions'},
- {id:'trophy',name:'Trophy wall',kind:'amenity',slot:'wall',room:'living',cost:250,w:22,build:1,perk:"Shows off the crew's newest medals"},
+ {id:'trophy',name:'Trophy wall',kind:'amenity',slot:'wall',room:'living',cost:250,w:22,build:1,perk:"Shows off the Kakis's newest medals"},
  {id:'smoothie',name:'Smoothie bar',kind:'amenity',slot:'floor',room:'living',cost:300,w:24,build:1,perk:'Unlocks Recovery day: +20 Bricks once a week'},
  {id:'rack',name:'Weights rack',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:400,w:24,build:1,perk:'+5% Bricks on strength sessions'},
  {id:'tread',name:'Treadmill',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:450,w:24,build:1,perk:'+5% Bricks on runs'},
@@ -391,10 +391,10 @@ const CAT=[
 ];
 const PERKS=[
  {id:'shield',name:'Streak shield',cost:120,game:true,desc:'Protects your daily streak the next time you miss your goal'},
- {id:'dj',name:'Playlist DJ',cost:60,desc:'You pick the music for the next crew session'},
+ {id:'dj',name:'Playlist DJ',cost:60,desc:'You pick the music for the next Kakis session'},
  {id:'route',name:'Choose the route',cost:80,desc:'You plan the next group run or ride'},
- {id:'activity',name:'Pick the crew activity',cost:150,desc:'Climbing, padel, a hike: your call for the next meet-up'},
- {id:'coffee',name:'Coffee on the crew',cost:250,desc:'Someone in the crew buys your post-workout coffee'}
+ {id:'activity',name:'Pick the Kakis activity',cost:150,desc:'Climbing, padel, a hike: your call for the next meet-up'},
+ {id:'coffee',name:'Coffee on the Kakis',cost:250,desc:'One of the Kakis buys your post-workout coffee'}
 ];
 const CATS=[['all','Everything'],['furniture','Furniture'],['wall','Wall decor'],['amenity','Amenities'],['group','Group builds'],['outfit','Outfits']];
 const C=Object.fromEntries(CAT.map(c=>[c.id,c]));
@@ -598,14 +598,14 @@ function drawHouse(){
  {s+=r(178,124,32,44,'#00000010');const H=[7,15,22,29,37,44];H.forEach((h,j)=>{s+=r(180+j*5,168-h,5,h,'#a0703f')+r(180+j*5,168-h,5,1,'#c8955c')});
   s+='<line x1="181" y1="158" x2="209" y2="122" stroke="#6b4a2e" stroke-width="1"/>'+r(186,149,1,8,'#6b4a2e')+r(196,136,1,8,'#6b4a2e')}
  [...S.items].filter(it=>SL[it.slot]).sort((a,b)=>(SL[a.slot].kind==='wall'?0:1)-(SL[b.slot].kind==='wall'?0:1)).forEach(it=>{const sl=SL[it.slot],c=C[it.id];if(!open(sl.room))return;
-  const bl=it.ready>S.dayNum;s+=`<g><title>${c.name}, ${bl?'under construction':'built'} by ${esc(it.by)}</title>${bl?scaffold(sl,c):it.id==='cat'?catBed(sl.x,sl.y):SPR[it.id](sl.x,sl.y)}</g>`});
+  const bl=it.ready>S.dayNum;s+=`<g><title>${c.name}, ${bl?'under construction':'built'} by ${esc(it.by==='The crew'?'The Kakis':it.by)}</title>${bl?scaffold(sl,c):it.id==='cat'?catBed(sl.x,sl.y):SPR[it.id](sl.x,sl.y)}</g>`});
  $('#hs').innerHTML=s;
 }
 function drawSlots(){const g=$('#slots'),ban=$('#placing');
  if(!UI.placing){g.innerHTML='';ban.hidden=true;return}
  const c=C[UI.placing];
  g.innerHTML=validSlots(c.id).map(sl=>sl.kind==='side'?`<rect class="slot" data-act="place" data-id="${sl.id}" x="${sl.x-1}" y="${sl.y-1}" width="16" height="${175-sl.y}"><title>Put the ${c.name} on the ${sl.id==='side-l'?'left':'right'} side</title></rect>`:sl.kind==='wall'?`<rect class="slot" data-act="place" data-id="${sl.id}" x="${sl.x-1}" y="${sl.y-1}" width="24" height="18"/>`:`<rect class="slot" data-act="place" data-id="${sl.id}" x="${sl.x-1}" y="${sl.y-28}" width="${sl.big?36:28}" height="28"/>`).join('');
- ban.hidden=false;ban.innerHTML=`<span>${c.slot==='side'?`Tap the left or right side of the house for the ${c.name}`:`Pick a glowing spot for your ${c.name}`} ${UI.proj?'(paid for by the crew)':UI.free?'(free, it comes from your storage)':`(${BK} ${c.cost})`}</span><button class="sec" data-act="cancel">Cancel</button>`;
+ ban.hidden=false;ban.innerHTML=`<span>${c.slot==='side'?`Tap the left or right side of the house for the ${c.name}`:`Pick a glowing spot for your ${c.name}`} ${UI.proj?'(paid for by the Kakis)':UI.free?'(free, it comes from your storage)':`(${BK} ${c.cost})`}</span><button class="sec" data-act="cancel">Cancel</button>`;
 }
 function houseBar(){const sp=spent(),L=level(),nx=LV[L],lo=LV[L-1];
  return `<b class="px">House level ${L}</b><div class="bar"><i style="width:${nx?(sp-lo)/(nx-lo)*100:100}%"></i></div><span>Tap a room or a friend to walk there, a seat to sit, the pool to swim, ${built('climb')?'the rock wall to climb, ':''}${built('zip')?'the flying fox to ride, ':''}or your bed to lie down · ${sp.toLocaleString()} Bricks built${nx?` · ${(nx-sp).toLocaleString()} more opens the ${UNL[L+1]}`:' · everything is open'}</span>`}
@@ -690,7 +690,7 @@ function drawClocks(){const y=ROOMS.living.top+10;
 }
 function uname(){return String(UI.uname||'').trim()}
 function uValid(){const u=uname();return /^[A-Za-z0-9 _-]{2,16}$/.test(u)&&!S.friends.some(f=>f.name.toLowerCase()===u.toLowerCase())&&u.toLowerCase()!=='you'}
-function uMsg(){const u=uname();if(!u)return 'Letters, numbers, spaces, - or _. 2 to 16 characters.';if(!/^[A-Za-z0-9 _-]{2,16}$/.test(u))return 'Use 2 to 16 letters, numbers, spaces, - or _.';if(!uValid())return 'Someone in the crew already has that name.';return 'Looks good!'}
+function uMsg(){const u=uname();if(!u)return 'Letters, numbers, spaces, - or _. 2 to 16 characters.';if(!/^[A-Za-z0-9 _-]{2,16}$/.test(u))return 'Use 2 to 16 letters, numbers, spaces, - or _.';if(!uValid())return 'One of the Kakis already has that name.';return 'Looks good!'}
 const canMove=()=>uValid()&&UI.pick&&!ownerOf(UI.pick);
 function joinRoom(f,k){f.room=k;feed(f.id,'moved in and claimed a room')}
 function onbHouse(){let s=r(22,16,196,4,'#6b4a2e')+'<polygon points="22,20 120,4 218,20" fill="#c9b79c"/>'+r(22,20,196,156,'#8a5a3b')+r(16,176,208,3,'#5a3a22');
@@ -831,7 +831,7 @@ function score(sport,min,hr,int){const L=[],m=S.me;
  return{t,L};
 }
 function checkGoal(){const m=S.me;if(!m.treat&&m.steps>=m.stepGoal){m.treat=true;m.dayStreak++;earn(10);toast(`Daily goal reached! +10 ${BK} · ${m.dayStreak}-day streak`)}}
-function addCh(km){const b=S.ch.p;S.ch.p=Math.round((S.ch.p+km)*10)/10;if(b<S.ch.g&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone=S.ch.week;earn(50);feed('me','and the crew finished the weekly challenge: +50 Bricks each',50);toast(`Challenge complete! +50 ${BK} each`)}}
+function addCh(km){const b=S.ch.p;S.ch.p=Math.round((S.ch.p+km)*10)/10;if(b<S.ch.g&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone=S.ch.week;earn(50);feed('me','and the Kakis finished the weekly challenge: +50 Bricks each',50);toast(`Challenge complete! +50 ${BK} each`)}}
 function longPB(km,src){if(S.pbs.long==null){if(km>0)S.pbs.long=km;return}if(!(km>S.pbs.long))return;const imp=(km-S.pbs.long)/S.pbs.long*100,pts=Math.min(300,Math.round(100+20*imp));const t=tierOf(imp);S.pbs.long=km;earn(pts);award(S.me,`Longest run ${km} km`,t);feed('me',`won a ${TIERS[t].n} medal: longest run ${km} km${src!=='Manual'?' (from '+src+')':''}`,pts);setTimeout(()=>toast(`${medalIcon(t)} ${TIERS[t].n} medal for a ${km} km longest run! +${pts} ${BK}`),400)}
 function topEval(){if(UI.sport!=='Strength'||!UI.lift)return null;const w=+UI.tw,n=+UI.tr;if(!(w>0&&n>0))return null;return mk('lift:'+UI.lift,e1rm(w,n),`${UI.lift} ${w} kg × ${n}`,`Estimated 1-rep max ${e1rm(w,n)} kg`,false)}
 function logWorkout(...a){const r=logWorkout0(...a);if(a[0]!=='Recovery')answerKnocks();return r}
@@ -929,7 +929,7 @@ function pMs(){const k=UI.mk,F={
   <label for="m-kind">Type</label><select id="m-kind">${[['lift','Strength PB'],['run','Run PB']].map(([v,t])=>`<option value="${v}" ${k2===v?'selected':''}>${t}</option>`).join('')}</select>
   ${F[k2]}
   <div id="m-prev" class="prev" aria-live="polite"></div>
-  <button id="m-go" type="submit">Log milestone</button><p class="small">Honour system: no approvals, the crew trusts you.</p></form>
+  <button id="m-go" type="submit">Log milestone</button><p class="small">Honour system: no approvals, the Kakis trust you.</p></form>
  <div class="card"><h3>Your medal case <span class="num">${(S.me.medals||[]).length}</span></h3><p class="small">Every personal best wins a medal that hangs on the rack in your room. Gold for 10%+ better, silver for 4%+, bronze for the rest or a first record.</p>${medalList(S.me,8)}<h3>Personal bests</h3><ul class="pbs">${pbList()}</ul></div></div>`}
 function preview(c){if(c.id==='climb')return SPR.climbI(7,8);if(c.id==='zip')return r(3,2,2,28,'#6b4a2e')+r(1,2,6,2,'#5a3a22')+'<line x1="4" y1="4" x2="34" y2="24" stroke="#2b1d16" stroke-width=".8"/>'+r(33,23,2,8,'#6b4a2e')+r(17,12,4,2,'#ff7a59')+r(18,14,1,4,'#2b1d16')+r(17,18,4,4,'#f1c27d')+r(16,22,6,5,'#2f7dd1')+r(17,27,1,3,'#3a3a5a')+r(20,27,1,3,'#3a3a5a');return c.slot==='wall'?SPR[c.id](Math.round((36-c.w)/2),8):SPR[c.id](Math.round((36-c.w)/2),31)}
 function entries(){
@@ -947,7 +947,7 @@ function cCard(x){const m=S.me,short=x.cost-m.bricks,wish=m.wish===x.id;let pv,b
    bar=`<div class="bar"><i style="width:${Math.min(100,P.f/c.cost*100)}%"></i></div><small>${P.f.toLocaleString()} of ${c.cost.toLocaleString()} funded by ${Object.keys(P.by).length} people · goes ${c.slot==='zip'?'from the top of the terrace down to the garden':c.slot==='side'?'outside, beside the house':'in '+roomLabel(c.room)}</small>`;
    if(c.id==='climb'){const it=S.items.find(i=>i.id==='climb');bar+=`<small>${it?`Built on the ${it.slot==='side-l'?'left':'right'} outside wall.`:P.f>=c.cost?'Funded! Choose a side of the house for it.':'Once it\'s funded, tap either side of the house to put it up.'}</small>`}
    const cw=c.id==='climb'&&S.items.find(i=>i.id==='climb');
-   btn=left<=0&&c.slot==='side'?(cw?`<button class="sec" data-act="projmove" data-id="${c.id}">Move it to the other side</button>`:`<button data-act="projplace" data-id="${c.id}">Choose where it goes</button>`):left<=0?'<button disabled>Built by the crew</button>':c.lvl2&&level()<2?'<button disabled>Opens at house level 2</button>':m.bricks<1?'<button disabled>Earn some Bricks to chip in</button>':`<div class="two"><button data-act="chip" data-id="${c.id}" data-n="50">Chip in 50</button><button class="sec" data-act="chip" data-id="${c.id}" data-n="${left}">Fund the rest (${left})</button></div>`;
+   btn=left<=0&&c.slot==='side'?(cw?`<button class="sec" data-act="projmove" data-id="${c.id}">Move it to the other side</button>`:`<button data-act="projplace" data-id="${c.id}">Choose where it goes</button>`):left<=0?'<button disabled>Built by the Kakis</button>':c.lvl2&&level()<2?'<button disabled>Opens at house level 2</button>':m.bricks<1?'<button disabled>Earn some Bricks to chip in</button>':`<div class="two"><button data-act="chip" data-id="${c.id}" data-n="50">Chip in 50</button><button class="sec" data-act="chip" data-id="${c.id}" data-n="${left}">Fund the rest (${left})</button></div>`;
   }else{
    if(c.kind==='amenity'&&built(c.id)){const it=S.items.find(i=>i.id===c.id);btn=`<button disabled>${it.ready>S.dayNum?'Under construction':'Built in '+roomLabel(SL[it.slot].room)}</button>`}
    else if(c.room==='roof'&&c.kind==='amenity'&&level()<2)btn=`<button disabled>Opens at house level 2</button>`;
@@ -961,7 +961,7 @@ function cCard(x){const m=S.me,short=x.cost-m.bricks,wish=m.wish===x.id;let pv,b
   btn=m.hat===x.hat?'<button disabled>Wearing</button>':own?`<button class="sec" data-act="hat" data-id="${x.hat}">Wear it</button>`:short>0?save():`<button data-act="hat" data-id="${x.hat}">Buy and wear</button>`;
  }else{const p=x.perk;pv=`<svg viewBox="0 0 36 30" class="spr" aria-hidden="true">${ticket(p.game?'x1':'IOU')}</svg>`;
   btn=short>0?save():`<button data-act="perk" data-id="${p.id}">Redeem</button>`;
-  if(!note)note=p.game?'Used automatically when you need it':'Honour system: the crew makes it happen';
+  if(!note)note=p.game?'Used automatically when you need it':'Honour system: the Kakis make it happen';
  }
  const giftable=(x.c&&x.c.kind==='decor')||x.hat,F=AF();let gift='';
  if(giftable&&F.length){if(UI.gift===x.id){const opts=F.map(f=>{const has=x.hat?(f.hat===x.hat||(f.hats||[]).includes(x.hat)):!validSlots(x.c.id,f.id).some(sl=>sl.room===f.room);return `<option value="${f.id}" ${has?'disabled':''}>${esc(f.name)}${has?(x.hat?' (has it)':' (room full)'):''}</option>`}).join('');
@@ -987,7 +987,7 @@ function pCat(){const m=S.me;
  <div class="card"><h3>How the shop works</h3><ul class="how">
   <li><b>Buy:</b> decorations and outfits show up straight away.</li>
   <li><b>Build:</b> amenities take a day or two of construction, then their perk switches on.</li>
-  <li><b>Group builds:</b> anyone chips in, and the crew builds it once it's fully funded.</li>
+  <li><b>Group builds:</b> anyone chips in, and the Kakis build it once it's fully funded.</li>
   <li><b>Remove or move:</b> use Your items. Removed things go to storage and can be placed again for free.</li>
 </ul></div></div>`;
 }
@@ -1014,7 +1014,7 @@ function pKcal(){const dl=i=>i===6?'Today':DAYS[(S.dow-6+i+70)%7];
  const tot=sum(P.map(x=>x.t)),today=sum(P.map(x=>x.d)),ri=P.findIndex(x=>x.p.id==='me'),me=P[ri],top=P[0],n=v=>v.toLocaleString('en-GB');
  const tile=(l,v,s)=>`<div class="tile"><small>${l}</small><b>${v}</b><small>${s}</small></div>`;
  const mine=S.me.log.filter(l=>l.kcal);
- return `<div class="tiles">${tile('Crew, last 7 days',n(tot),`kcal · about ${n(Math.round(tot/7))} a day`)}${tile('Crew today',n(today),`kcal · ${P.filter(x=>x.d>0).length} of ${P.length} have trained`)}
+ return `<div class="tiles">${tile('Kakis, last 7 days',n(tot),`kcal · about ${n(Math.round(tot/7))} a day`)}${tile('Kakis today',n(today),`kcal · ${P.filter(x=>x.d>0).length} of ${P.length} have trained`)}
   ${me?tile('You, last 7 days',n(me.t),`kcal · ${ri+1}${['st','nd','rd'][ri]||'th'} of ${P.length}`):''}${tile('Top burner',esc(dn(top.p)),`${n(top.t)} kcal in 7 days`)}</div>
  <div class="cols"><div class="card"><h3>Calories burnt, last 7 days</h3>${P.map(x=>`<div class="hrow${x.p.id==='me'?' me':''}" title="${esc(dn(x.p))}: ${n(x.t)} kcal over 7 days, ${n(Math.round(x.t/7))} a day on average"><span>${esc(dn(x.p))}</span><div class="bar"><i style="width:${x.t/mx*100}%"></i></div><b>${n(x.t)}</b></div>`).join('')}
   <h3>Since moving in</h3>${[...P].sort((a,b)=>b.p.kcalAll-a.p.kcalAll).map(x=>`<div class="krow"><span>${esc(dn(x.p))}</span><b>${n(x.p.kcalAll||0)} kcal</b></div>`).join('')}</div>
@@ -1028,16 +1028,16 @@ function pStats(){const m=S.me,mx=Math.max(60,...m.mins),P=players();
  return `<div class="cols"><div class="card"><h3>Your active minutes, last 7 days</h3>
   <div class="chart">${m.mins.map((v,i)=>`<div class="col"><span>${v||''}</span><i style="height:${v/mx*100}%"></i><small>${i===6?'Today':DAYS[(S.dow-6+i+70)%7]}</small></div>`).join('')}</div>
   <p class="small">${sum(m.mins)} of ${WEEK_MIN} minutes over the last 7 days. This rolling total sets your housemate's mood.</p>
-  <h3>Crew, last 7 days</h3>${P.map(p=>{const t=sum(p.mins);return `<div class="hrow"><span>${p.name}</span><div class="bar"><i style="width:${Math.min(100,t/WEEK_MIN*100)}%"></i></div><b>${t}</b></div>`}).join('')}</div>
+  <h3>Kakis, last 7 days</h3>${P.map(p=>{const t=sum(p.mins);return `<div class="hrow"><span>${p.name}</span><div class="bar"><i style="width:${Math.min(100,t/WEEK_MIN*100)}%"></i></div><b>${t}</b></div>`}).join('')}</div>
  <div class="card"><h3>Who built the house</h3>${built.map(([n,v])=>`<div class="hrow"><span>${n}</span><div class="bar"><i style="width:${v/bm*100}%"></i></div><b>${v}</b></div>`).join('')}
   <h3>Personal bests</h3><ul class="pbs">${pbList()}</ul>
   <h3>Medal count</h3>${P.map(p=>{const M=p.medals||[];return `<div class="mrow"><span>${p.name}</span><span class="mi">${['gold','silver','bronze','badge'].map(t=>{const n=M.filter(x=>x.t===t).length;return n?`<span title="${TIERS[t].n}">${medalIcon(t)}${n}</span>`:''}).join('')}</span><b>${M.length}</b></div>`}).join('')}</div></div>`}
 function renderPanel(){const P={log:pLog,ms:pMs,cat:pCat,wear:pWear,kakis:pKakis,crew:pKakis,kcal:pKakis,stats:pStats};$('#panel').innerHTML=P[UI.tab]();if(UI.tab==='log')wPrev();if(UI.tab==='ms')mPrev()}
-function renderAll(){unlimUI();renderOnb();drawHouse();drawClocks();drawHit();drawSlots();renderAvatars();renderPets();renderMe();renderTabs();renderPanel();$('#hl').innerHTML=houseBar();$('#dayc').textContent=`${fmtDay(dateOf(S.dayNum))} · week ${S.week}`}
+function renderAll(){unlimUI();renderOnb();drawHouse();drawClocks();drawHit();drawSlots();renderAvatars();renderPets();renderMe();renderTabs();renderPanel();$('#hl').innerHTML=houseBar();$('#dayc').textContent=fmtDay(dateOf(S.dayNum))}
 
 /* ---------- day cycle ---------- */
 function settle(){const P=players(),m=S.me;
- if(P.every(p=>p.sessions>=p.goal)){earn(100);feed('me','and the whole crew hit their weekly goals: +100 Bricks each',100);toast(`Co-op bonus! Everyone hit their goal: +100 ${BK}`)}
+ if(P.every(p=>p.sessions>=p.goal)){earn(100);feed('me','and all the Kakis hit their weekly goals: +100 Bricks each',100);toast(`Co-op bonus! Everyone hit their goal: +100 ${BK}`)}
  m.weekStreak=m.sessions>=m.goal?m.weekStreak+1:0;P.forEach(p=>p.sessions=0);m.recovery=false;S.week=isoWeek(dateOf(S.dayNum));if(S.week%4===0)m.freezeUsed=false;
  const c=pick(CHS);S.ch={t:c.t,g:c.g,p:0};toast(`New week! This week's challenge: ${c.t}`)}
 const LINES=['Who’s up for a run?','Leg day. Pray for me','New PB incoming!','Coffee after?','Rest day, no regrets','Rooftop drinks Friday?','That hill though…','5 km before work ✓','Stretch, people!','Who left the weights out?'];
@@ -1069,7 +1069,7 @@ function nextDay(){const m=S.me,before=level();UI.placing=null;
 function redeem(name,cost,kind,real){const m=S.me;m.red=m.red||[];m.red.unshift({name,cost,kind,day:S.dayNum,real:!!real,used:false});m.red=m.red.slice(0,30)}
 function clearWish(id){if(S.me.wish===id)S.me.wish=null}
 function placeItem(slot){const c=C[UI.placing];if(!c)return;
- if(UI.proj){if(S.items.some(i=>i.id===c.id))S.items=S.items.filter(i=>i.id!==c.id);S.items.push({slot,id:c.id,by:'The crew'});const sd=slot==='side-l'?'left':'right';
+ if(UI.proj){if(S.items.some(i=>i.id===c.id))S.items=S.items.filter(i=>i.id!==c.id);S.items.push({slot,id:c.id,by:'The Kakis'});const sd=slot==='side-l'?'left':'right';
   feed('me',`put up the ${c.name} on the ${sd} side of the house`);toast(`The ${c.name} is up on the ${sd} side! ${c.perk}.`);UI.placing=UI.proj=null;commit();return}
  if(UI.free){const st=S.me.store,k=st.indexOf(c.id);if(k<0){UI.placing=UI.free=null;drawSlots();return}st.splice(k,1);
   S.items.push({slot,id:c.id,by:'You',ready:S.dayNum});const rm=roomLabel(SL[slot].room);feed('me',`put a ${c.name} in ${rm}`);UI.placing=UI.free=null;
@@ -1077,20 +1077,20 @@ function placeItem(slot){const c=C[UI.placing];if(!c)return;
  if(S.me.bricks<c.cost)return;const before=level(),b=c.build||0,rm=roomLabel(SL[slot].room);
  S.me.bricks-=c.cost;S.items.push({slot,id:c.id,by:'You',ready:S.dayNum+b});redeem(c.name,c.cost,b?'Built':'Bought');clearWish(c.id);
  feed('me',b?`started building a ${c.name} in ${rm}`:`added a ${c.name} to ${rm}`);UI.placing=null;
- toast(b?`Construction started. The ${c.name} will be ready in ${b} day${b>1?'s':''}.`:`${c.name} placed. The crew will see it next time they visit.`);
+ toast(b?`Construction started. The ${c.name} will be ready in ${b} day${b>1?'s':''}.`:`${c.name} placed. The Kakis will see it next time they visit.`);
  const a=level();if(a>before)lvlToast(a);commit()}
 function projPlace(id){UI.placing=id;UI.proj=true;UI.free=null;drawSlots();$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
 function chip(id,n){const c=C[id],P=S.projs[id],left=c.cost-P.f;n=Math.min(n,left,S.me.bricks);if(n<=0){toast('You need some Bricks first');return}
  const before=level();S.me.bricks-=n;P.f+=n;P.by.You=(P.by.You||0)+n;redeem(c.name,n,'Chipped in');feed('me',`chipped in ${n} Bricks to the ${c.name}`);
- if(P.f>=c.cost&&c.slot==='side'){feed('me',`and the crew fully funded the ${c.name}!`);toast(`The ${c.name} is funded! Tap a glowing side of the house to put it up.`);commit();projPlace(id);return}
+ if(P.f>=c.cost&&c.slot==='side'){feed('me',`and the Kakis fully funded the ${c.name}!`);toast(`The ${c.name} is funded! Tap a glowing side of the house to put it up.`);commit();projPlace(id);return}
  if(P.f>=c.cost){let sl=(c.spot&&validSlots(id).find(x=>x.id===c.spot))||validSlots(id)[0];
   if(!sl){sl=SLOTS.find(x=>x.room===c.room&&x.kind===c.slot&&!x.only&&(x.big||c.w<=26));const old=S.items.findIndex(i=>i.slot===sl.id);if(old>=0){const o=S.items[old];toast(`Moved the ${C[o.id].name} into storage to make room`);if(o.by==='You')S.me.store.push(o.id);S.items.splice(old,1)}}
-  S.items.push({slot:sl.id,id,by:'The crew'});feed('me',`and the crew finished the ${c.name}!`);toast(`The ${c.name} is built! ${c.perk}.`)}
+  S.items.push({slot:sl.id,id,by:'The Kakis'});feed('me',`and the Kakis finished the ${c.name}!`);toast(`The ${c.name} is built! ${c.perk}.`)}
  else toast(`You chipped in ${n} ${BK} to the ${c.name}`);
  const a=level();if(a>before)lvlToast(a);commit()}
 function redeemPerk(id){const p=PERKS.find(x=>x.id===id),m=S.me;if(!p||m.bricks<p.cost)return;
- m.bricks-=p.cost;if(p.game)m.shields=(m.shields||0)+1;redeem(p.name,p.cost,'Crew perk',!p.game);clearWish('perk:'+id);feed('me',`redeemed ${p.name}`);
- toast(p.game?`Streak shield ready. You have ${m.shields}.`:`Redeemed ${p.name}. The crew has been told!`);commit()}
+ m.bricks-=p.cost;if(p.game)m.shields=(m.shields||0)+1;redeem(p.name,p.cost,'Kakis perk',!p.game);clearWish('perk:'+id);feed('me',`redeemed ${p.name}`);
+ toast(p.game?`Streak shield ready. You have ${m.shields}.`:`Redeemed ${p.name}. The Kakis have been told!`);commit()}
 const ACT={
  pick:b=>{UI.pick=b.dataset.id;UI.onbNote='';renderOnb()},
  movein:()=>moveIn(),
@@ -1181,7 +1181,7 @@ function houseOut(){const me=S.me.user||'You',sw=n=>n==='You'?me:n;
  return {items:S.items.map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})})),
   projs:Object.fromEntries(Object.entries(S.projs).map(([k,P])=>[k,{...P,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}])),ch:S.ch}}
 function applyHouse(d){d=d||{};const me=S.me.user,sw=n=>me&&n===me?'You':n;
- S.items=(d.items||[{slot:'living-f2',id:'sofa',by:'The crew'},{slot:'living-f3',id:'lamp',by:'The crew'},{slot:'living-f1',id:'plant',by:'The crew'}]).filter(i=>C[i.id]&&SL[i.slot]).map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})}));
+ S.items=(d.items||[{slot:'living-f2',id:'sofa',by:'The Kakis'},{slot:'living-f3',id:'lamp',by:'The Kakis'},{slot:'living-f1',id:'plant',by:'The Kakis'}]).filter(i=>C[i.id]&&SL[i.slot]).map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})}));
  S.projs={};CAT.filter(c=>c.kind==='project').forEach(c=>{const P=(d.projs||{})[c.id]||{f:0,by:{}};S.projs[c.id]={...P,f:P.f||0,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}});
  S.ch=d.ch||null}
 function mergeHouse(b,m,t){b=b||{};t=t||{};const key=i=>i.slot+'|'+i.id,bi=new Map((b.items||[]).map(i=>[key(i),i])),mi=new Map((m.items||[]).map(i=>[key(i),i]));
@@ -1228,7 +1228,7 @@ async function refresh(){if(!LIVE.sb||!LIVE.uid)return;let d;try{d=await loadAll
 let refreshT=0;const refreshSoon=()=>{clearTimeout(refreshT);refreshT=setTimeout(refresh,300)};
 function refreshView(){const ae=document.activeElement,inP=ae&&ae.closest&&ae.closest('#panel'),inMe=ae&&ae.closest&&ae.closest('#me');
  drawHouse();drawHit();drawSlots();renderAvatars();renderPets();$('#hl').innerHTML=houseBar();
- $('#dayc').textContent=`${fmtDay(dateOf(S.dayNum))} · week ${S.week}`;
+ $('#dayc').textContent=fmtDay(dateOf(S.dayNum));
  if(!S.me.room)renderOnb();if(!inMe)renderMe();if(!inP&&!UI.gift)renderPanel()}
 function subscribe(){try{LIVE.sb.channel('clubhouse').on('postgres_changes',{event:'*',schema:'public',table:'players'},refreshSoon)
   .on('postgres_changes',{event:'*',schema:'public',table:'house'},refreshSoon).on('postgres_changes',{event:'*',schema:'public',table:'feed'},refreshSoon).subscribe()}catch(e){}
@@ -1273,7 +1273,7 @@ function rollMe(d=today()){const m=S.me,wk=isoWeek(dateOfDay(d)),msgs=[];if(!m.d
   S.items.filter(i=>i.ready&&C[i.id]&&C[i.id].build&&i.ready>d-gap&&i.ready<=d&&i.by==='You').forEach(i=>msgs.push(`The ${C[i.id].name} is built! ${C[i.id].perk||''}`))}
  if(m.week!==wk){const prev=m.week;m.weeks=m.weeks||{};m.weeks[prev]=m.sessions;
   const P=players(),hit=p=>p.id==='me'?m.sessions>=m.goal:((p.weeks||{})[prev]??(p.wk===prev?p.rs:0))>=p.goal;
-  if(P.length>1&&P.every(hit)){earn(100);feed('me','and the whole crew hit their weekly goals: +100 Bricks each',100);msgs.push(`Co-op bonus! Everyone hit their goal last week: +100 ${BK}`)}
+  if(P.length>1&&P.every(hit)){earn(100);feed('me','and all the Kakis hit their weekly goals: +100 Bricks each',100);msgs.push(`Co-op bonus! Everyone hit their goal last week: +100 ${BK}`)}
   m.weekStreak=m.sessions>=m.goal?m.weekStreak+1:0;m.sessions=0;m.recovery=false;if(wk%4===0)m.freezeUsed=false;m.week=wk;
   Object.keys(m.weeks).sort((a,b)=>b-a).slice(8).forEach(k=>delete m.weeks[k])}
  return msgs}
