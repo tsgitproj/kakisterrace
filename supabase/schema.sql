@@ -121,7 +121,22 @@ drop function if exists public.answer_knocks(int);
 drop function if exists public.give_kudos(bigint);
 grant execute on function public.is_member, public.send, public.give_kudos, public.take_inbox to authenticated;
 
--- 6. Live updates.
+-- 6. Let signed-in players use these tables through the app. Row-level security above
+--    still decides which rows each player can see or change. Nothing is granted to
+--    signed-out visitors.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.players to authenticated;
+grant select, update on public.house to authenticated;
+grant select, insert on public.feed to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+revoke all on public.members from anon, authenticated;
+revoke all on public.players, public.house, public.feed from anon;
+
+-- A harmless ping so the daily GitHub Action keeps the free project from pausing.
+create or replace function public.ping() returns int language sql stable as $$ select 1 $$;
+grant execute on function public.ping() to anon, authenticated;
+
+-- 7. Live updates.
 do $$ begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     begin alter publication supabase_realtime add table public.players; exception when duplicate_object then null; end;
@@ -130,7 +145,7 @@ do $$ begin
   end if;
 end $$;
 
--- 7. Your Kakis. Replace these with the 5 real email addresses, then run the file.
+-- 8. Your Kakis. Replace these with the 5 real email addresses, then run the file.
 insert into public.members (email) values
   ('you@example.com'),
   ('friend1@example.com'),

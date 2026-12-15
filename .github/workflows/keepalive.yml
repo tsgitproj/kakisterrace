@@ -17,5 +17,5 @@ jobs:
           URL=$(grep -oE "url: *'[^']*'" config.js | sed -E "s/url: *'([^']*)'/\1/")
           KEY=$(grep -oE "key: *'[^']*'" config.js | sed -E "s/key: *'([^']*)'/\1/")
           if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js is not filled in yet"; exit 0; fi
-          curl -fsS "$URL/rest/v1/house?select=id" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" > /dev/null
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' > /dev/null
           echo "Pinged $URL"
