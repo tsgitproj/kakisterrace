@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="theme-color" content="#1f5f63">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clubhouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf3e7,#0f2326);--ink:light-dark(#1d2a2b,#f4ecdf);--card:light-dark(#fffaf3,#163134);--line:light-dark(#ecd9c3,#2a4d51);--mute:light-dark(#6d6259,#a9b9b6);--teal:light-dark(#1f5f63,#133d41);--soft:light-dark(#fbe6cf,#1e3e41);--sun:#ffd23f;--coral:#ff7a59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Rubik,monospace}
+.px{font-weight:700}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--teal);color:#fff8ec}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(38px,6vw,52px);line-height:1.05;margin:0}
+header p{margin:8px 0 0;max-width:62ch;color:#d4ebe7}
+#unlimb[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#1d2a2b}
+.day{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{font-weight:700;font-size:17px;background:#0003;padding:8px 14px;border-radius:10px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:var(--sun);color:#1d2a2b}
+button.sec{background:transparent;border-color:currentColor;color:inherit}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.playband{background:var(--soft)}
+.play{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.stage{background:#2b1d16;border-radius:18px;padding:8px}
+#house{display:block;width:100%;height:auto;shape-rendering:crispEdges;border-radius:12px}
+#placing{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sun);color:#1d2a2b;border-radius:10px;padding:6px 6px 6px 14px;margin-bottom:8px;font-weight:500}
+#placing[hidden]{display:none}
+#placing span{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:#fbe6cf;padding:10px 8px 4px;font-size:15px}
+.hl b{font-size:19px}
+.bar{height:12px;background:light-dark(#0000001a,#ffffff1f);border-radius:6px;overflow:hidden;flex:1 1 120px}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:6px;transition:width .5s}
+.hl .bar{background:#ffffff26}.hl .bar i{background:var(--sun)}
+.bar.big{height:18px;margin:10px 0 4px}
+.lbl{display:none}
+/* svg text */
+.lk{font:600 6px "Pixelify Sans",monospace;fill:#fff3e0;text-anchor:middle}
+.lk.s{font-size:4.6px;fill:#ffd23f}
+.rl{font:4px "Pixelify Sans",monospace;fill:#ffffffb0;text-anchor:end}
+.nm{font:600 4.6px "Pixelify Sans",monospace;fill:#fff;stroke:#2b1d16;stroke-width:1.3px;paint-order:stroke;text-anchor:middle}
+.zz{font:700 5px "Pixelify Sans",monospace;fill:#4a63d8}
+.slot{fill:#ffd23f66;stroke:#ffd23f;stroke-width:1;stroke-dasharray:2 1;cursor:pointer;animation:pulse .9s infinite alternate}
+@keyframes pulse{to{fill:#ffd23f22}}
+.av{cursor:pointer}
+.seat{fill:transparent;cursor:pointer}
+.item .gift{margin-top:6px;width:100%}.giftf{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.giftf select{flex:1 1 110px;width:auto}.giftf button{flex:1 1 auto}
+.sides{margin:8px 0 2px}.sides button{padding:6px 12px;min-height:36px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sb text{font:500 4px Rubik,sans-serif;fill:#2b1d16;text-anchor:middle}
+.poses{margin:14px 0 0}.poses>span{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.poses .seg{margin:0}.poses .seg button{padding:8px 12px;font-size:14px}
+.say{display:flex;gap:8px;margin:10px 0 14px;align-items:center}#sayf input{flex:1 1 auto;width:auto;min-width:0}#sayf button{flex:none;width:auto;padding:8px 16px}
+.av{transition:none}
+.walk .bob{animation:bob .32s steps(2) infinite}
+.walk .l1{animation:stp .32s steps(2) infinite}
+.walk .l2{animation:stp .32s steps(2) infinite;animation-delay:-.16s}
+@keyframes bob{50%{transform:translateY(-.5px)}}
+@keyframes stp{50%{transform:translateY(-1px)}}
+/* me card */
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.mehead{display:flex;gap:14px;align-items:center}
+svg.mini{width:56px;height:80px;flex:none;shape-rendering:crispEdges;background:var(--soft);border-radius:12px}
+h2{font-size:30px;margin:0;line-height:1.05}
+.lv{font-family:Rubik,system-ui,sans-serif;font-weight:700;font-size:15px;background:var(--sun);color:#1d2a2b;border-radius:8px;padding:2px 8px;vertical-align:middle}
+.mood{margin:4px 0 0;color:var(--mute);font-size:15px}
+.xp{margin-top:14px}
+.goal{display:flex;gap:14px;align-items:center;margin:16px 0}
+.goal svg{width:80px;height:80px;flex:none}
+.goal .px.big{font-size:28px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats>div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.stats b{display:flex;align-items:center;gap:6px;font-size:21px}
+small{display:block;color:var(--mute);font-size:13px}
+.bk{width:20px;height:14px;vertical-align:-2px;shape-rendering:crispEdges;flex:none;display:inline-block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;flex-wrap:wrap}
+.d{width:14px;height:14px;border-radius:4px;background:light-dark(#00000022,#ffffff26);display:inline-block}
+.d.on{background:var(--coral)}
+/* tabs & panels */
+.tabs{display:flex;gap:6px;margin-bottom:16px;padding-bottom:4px;overflow-x:auto}
+.tabs button{background:transparent;color:var(--ink);border-color:var(--line);flex:none}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.n{background:var(--coral);color:#fff;border-radius:9px;padding:0 7px;margin-left:6px;font-size:13px}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h3{font-size:22px;margin:0 0 10px;line-height:1.1}
+.card h3:not(:first-child){margin-top:24px}
+label{display:block;font-weight:500;margin:12px 0 4px;font-size:15px}
+input,select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=file]{padding:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prev{margin:14px 0;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.prev div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.prev .tot{border-top:2px dashed var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.prev b{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+form button[type=submit]{width:100%}
+ul{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list li>div{flex:1 1 180px}
+.list li .acts{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.cost{display:inline-flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button{background:transparent;color:var(--ink);border-color:var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.item{display:flex;flex-direction:column;gap:8px;padding:14px}
+.item>div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item p{margin:0;font-size:14px;color:var(--mute);flex:1}
+.spr{width:100%;height:90px;background:light-dark(#f6e2c4,#2c2421);border-radius:10px;shape-rendering:crispEdges}
+.proj{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.proj{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+.spr.tall{height:100%;min-height:200px}
+.hrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.8em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hrow b{text-align:right}
+.hrow.me span,.hrow.me b{font-weight:700}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));margin-bottom:14px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.tile small{display:block;color:var(--mute);font-size:14px}
+.tile b{display:block;font-family:Rubik,sans-serif;font-size:28px;line-height:1.2;margin:4px 0 2px}
+.tw{overflow-x:auto}
+.heat{border-collapse:separate;border-spacing:3px;width:100%;min-width:520px;font-size:14px}
+.heat th{font-weight:600;color:var(--mute);text-align:center;padding:4px}
+.heat th:first-child{text-align:left}
+.heat td{text-align:center;padding:8px 4px;border-radius:6px;background:color-mix(in srgb,var(--coral) calc(var(--a,0)*90%),var(--soft));font-variant-numeric:tabular-nums}
+.heat td.hi{color:#2b1d17;font-weight:600}
+.heat td:first-child,.heat td.tot{background:none;text-align:left;font-weight:700}
+.heat td.tot{text-align:right}
+.heat tr.me td:first-child{text-decoration:underline;text-underline-offset:3px}
+.three{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.krow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:180px;align-items:end}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.col i{width:100%;background:var(--coral);border-radius:6px 6px 2px 2px;min-height:3px}
+.col:last-child i{background:var(--sun)}
+.col span{font-weight:700;font-size:15px}
+.coop{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;margin-bottom:14px;background:var(--teal);color:#fff;border-color:var(--teal)}
+.coop p{margin:0;color:#d4ebe7}
+.pips{display:flex;gap:6px;flex-wrap:wrap}
+.pip{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#ffffff26;font-weight:700}
+.pip.on{background:var(--sun);color:#1d2a2b}
+.ch{margin-bottom:14px}
+.ch p{margin:0}
+.fr .mehead{margin-bottom:10px}
+.fr b{font-size:19px}
+.fr button{width:100%;margin-top:10px}
+.fr p.small{margin:6px 0 0}
+.flash{outline:3px solid var(--coral);outline-offset:2px}
+.feed li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.feed li>span{flex:1 1 220px}
+.feed small{display:inline;margin-left:6px}
+.opt{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--soft);color:var(--ink);border:2px solid transparent;padding:10px}
+.opt.on{border-color:var(--coral)}
+.opt svg{width:44px;height:62px;shape-rendering:crispEdges}
+.opt small{display:inline-flex;align-items:center;gap:4px}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.dot{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--card)}
+.dot.on{outline:3px solid var(--coral)}
+.wear{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center}
+svg.xl{width:150px;height:212px}
+.pbs li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pbs b{font-weight:700}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{background:var(--sun);color:#1d2a2b;border-radius:8px;padding:4px 10px;font-size:14px;font-weight:500}
+.small{font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;padding:6px 0;margin:0}
+footer{background:var(--teal);color:#dcefeb}
+footer .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+footer h3{color:#fff;font-size:20px}
+footer p{margin:0;font-size:15px}
+footer .note{margin-top:20px;color:#b7d6d1}
+#toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:9;width:min(92vw,440px);pointer-events:none}
+.toast{background:#1d2a2b;color:#fff8ec;padding:12px 16px;border-radius:12px;box-shadow:0 6px 20px #0005;font-weight:500;display:flex;gap:6px;align-items:center;flex-wrap:wrap;animation:pop .25s}
+@keyframes pop{from{transform:translateY(10px);opacity:0}}
+/* move-in */
+#onb,#auth:not(:empty){position:fixed;inset:0;background:#0f2326d9;display:grid;place-items:center;z-index:20;padding:16px;overflow:auto}
+#onb[hidden]{display:none}
+.onb{max-width:560px;width:100%;border-radius:20px;padding:22px}
+.onb h2{margin-bottom:8px}.onb>p{margin:0 0 4px}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.rgrid.wide{grid-template-columns:minmax(0,1fr)}
+.pickh{width:100%;height:auto;display:block;shape-rendering:crispEdges;margin-bottom:6px}
+.pickh text{text-anchor:middle;shape-rendering:auto}
+.pickh .pn{font:700 6.4px Rubik,sans-serif;fill:#1d2a2b}
+.pickh .ps{font:500 4.4px Rubik,sans-serif;fill:#5a4a3a}
+.pickh [role=img] .pn{fill:#fff3e0}.pickh .ps.tk{fill:#ffd23f}
+.pickh .rm{fill:#ffffff00;stroke:#1f5f63;stroke-width:.8;stroke-dasharray:2 1.5;shape-rendering:auto}
+.pickh .pk{cursor:pointer;outline:none}
+.pickh .pk:hover .rm,.pickh .pk:focus-visible .rm{fill:#ffffff55;stroke-dasharray:none}
+.pickh .pk.on .rm{fill:#ff7a5926;stroke:#ff7a59;stroke-width:1.6;stroke-dasharray:none}
+.rt{min-height:76px;border-radius:12px;border:3px solid transparent;background:var(--rb,#eee);color:#1d2a2b;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:8px;text-align:center;font-weight:500}
+.rt b{overflow-wrap:anywhere}
+.rt small{color:#5a4a3a}
+.rt.on{border-color:var(--coral);box-shadow:0 0 0 3px #ff7a5955}
+.rt.taken{background:#2e2622;color:#fff3e0}.rt.taken small{color:#ffd23f}
+button.rt:disabled{opacity:1}
+.rt.st,.rt.lv{background:light-dark(#e8d6bd,#3a3029);color:var(--ink);min-height:48px;font-size:14px}
+#u-msg.ok{color:#2f7a3a}
+#movein{width:100%;margin-top:12px}
+/* world clocks */
+.wl{font:600 3.6px "Pixelify Sans",monospace;fill:#5a3a22;text-anchor:middle}
+/* moving around */
+.hit{fill:transparent;cursor:pointer}
+#dayc.off{background:#b3261e}
+.err{color:#b3261e}
+.synch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.synch h3{margin:0}
+.sech{font-size:20px;margin:22px 0 10px}
+button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);text-decoration:underline;font-weight:600}
+.ziphit{stroke:transparent;stroke-width:7;cursor:pointer;pointer-events:stroke}
+.av.zipping{pointer-events:none}
+.pet{cursor:pointer}
+.pet .heart{opacity:0;transition:opacity .3s,transform .9s}.pet.loved .heart{opacity:1;transform:translateY(-5px)}
+.av.zipping .nm{display:none}
+.hit:hover{fill:#ffffff1a}
+.where{margin-top:14px}
+.where label{margin-top:0}
+/* medals */
+.num{font-family:Rubik,system-ui,sans-serif;font-weight:700;font-size:.8em;background:var(--sun);color:#1d2a2b;border-radius:8px;padding:0 8px;vertical-align:middle}
+.md{width:16px;height:24px;flex:none;vertical-align:middle}
+.medals li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.medals .md{width:22px;height:33px}
+.mrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mrow b{text-align:right}
+.mi{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.mi span{display:inline-flex;align-items:center;gap:2px;font-weight:700}
+.toast .md{width:18px;height:27px}
+.prev .md{width:14px;height:21px}
+/* catalogue */
+.cbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wallet{font-size:18px;display:flex;align-items:center;gap:6px;background:var(--sun);color:#1d2a2b;border-radius:12px;padding:8px 14px}
+.cf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1 1 420px;justify-content:flex-end}
+.cf input[type=search]{flex:1 1 200px;width:auto}
+.cf select{width:auto;flex:0 1 210px}
+.ck{display:flex;gap:8px;align-items:center;margin:0;min-height:44px;font-weight:400}
+.ck input{width:22px;min-height:22px;height:22px;accent-color:var(--coral)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seg.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.seg.scroll button{flex:none}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--soft);border-radius:6px;padding:2px 8px;color:var(--mute)}
+.item .bar{flex:none;height:12px}
+.item .two{gap:8px}.item .two button{padding:8px 6px}
+.wish{margin-top:14px;background:var(--soft);border-radius:12px;padding:12px}
+.wish b{display:block;font-size:18px}.wish .bar{margin:6px 0}.wish button{margin-top:8px}
+.how li{display:block;padding:7px 0;border-bottom:1px solid var(--line)}
+.tk{font:700 6px "Pixelify Sans",monospace;fill:#1d2a2b;text-anchor:middle}
+.notch{fill:light-dark(#f6e2c4,#2c2421)}
+.bd{font:600 3.6px "Pixelify Sans",monospace;fill:#1d2a2b;text-anchor:middle}
+@media(prefers-reduced-motion:reduce){.av,.walk .bob,.walk .l1,.walk .l2,.slot,.toast,.bar i{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Clubhouse</h1>
+    <p>Train, hit your goals and build a cosy house with your Kakis.</p>
+  </div>
+  <div class="day"><span class="chip" id="dayc">Today</span><button class="sec" data-act="signout" id="outb" hidden>Sign out</button></div>
+</div></header>
+
+<section class="band playband"><div class="wrap play">
+  <div class="stage" id="stage">
+    <div id="placing" hidden></div>
+    <svg id="house" viewBox="0 -24 240 222" role="img" aria-label="The crew's pixel-art house with rooms, furniture and everyone's housemate characters">
+      <g id="hs"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="avs"></g><g id="slots"></g>
+    </svg>
+    <div class="hl" id="hl"></div>
+  </div>
+  <aside class="card" id="me"></aside>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Game sections"></nav>
+  <div id="panel"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <h3>How points work</h3>
+  <div class="grid">
+    <div><h3>Daily goal</h3><p>Reach your steps goal for +10 Bricks and keep your daily streak. With the Sauna built, it saves your streak once if you miss a day.</p></div>
+    <div><h3>Workouts</h3><p>10 Bricks per session of 15 minutes or more, plus minutes × intensity (0.5, 1 or 1.5, taken from heart rate when synced). Your weekly streak adds up to +25%. Capped at 150 a day.</p></div>
+    <div><h3>Milestones</h3><p>Personal bests earn 100 + 20 per % improved, up to 300, plus a medal for your room: gold at 10%+, silver at 4%+, bronze otherwise. It's all honour-based: log it and the Bricks land straight away.</p></div>
+    <div><h3>Spending</h3><p>The shop sells decor and outfits instantly, amenities that take a day or two to build, and group builds everyone funds.</p></div>
+    <div><h3>Together</h3><p>If the whole crew hits their weekly goal, everyone gets +100. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
+  </div>
+  <p class="note">Simulated in this demo: the four friends, Strava, and the iOS Shortcut and Fitbit syncs. In the real app these would come from a shared database and the device APIs.</p>
+</div></footer>
+<div id="onb" hidden></div>
+<div id="auth"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const BK='<svg class="bk" viewBox="0 0 10 7" aria-hidden="true"><rect width="10" height="7" fill="#d9603b"/><rect y="3" width="10" height="1" fill="#f3c7a6"/><rect x="4" width="1" height="3" fill="#f3c7a6"/><rect x="2" y="4" width="1" height="3" fill="#f3c7a6"/><rect x="7" y="4" width="1" height="3" fill="#f3c7a6"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WEEK_MIN=150,CAP=150,MAXHR=190,KEY='clubhouse-demo-v4';
+const FACT={light:.5,moderate:1,vigorous:1.5};
+const SPORT_INT={Run:'moderate',Ride:'moderate',Strength:'moderate',Yoga:'light',HIIT:'vigorous',Walk:'light',Swim:'moderate'};
+const SPORTS=Object.keys(SPORT_INT);
+const MET={Run:9.8,Ride:7.5,Strength:5,Yoga:2.5,HIIT:8,Walk:3.5,Swim:7},IMUL={light:.75,moderate:1,vigorous:1.3},KG=70;
+const DIST={Run:1,Walk:1,Ride:1,Swim:1},GYM={Strength:1,HIIT:1};
+const GROUPS=[['Running and cardio',['Run','Walk','Ride','Swim']],['Gym',['Strength','HIIT']],['Mind and body',['Yoga']]];
+const FOCUS=['Full body','Upper body','Lower body','Push','Pull','Legs','Core'];
+const hrInt=hr=>{const q=hr/MAXHR;return q<.6?'light':q<.77?'moderate':'vigorous'};
+function estKcal(sport,min,int,hr,km){if(!(min>0))return 0;
+ if(km>0&&sport==='Run')return Math.round(km*KG*1.03);if(km>0&&sport==='Walk')return Math.round(km*KG*.6);
+ let i=hr>0?hrInt(hr):int;if(!i||i==='auto')i=SPORT_INT[sport];
+ return Math.round(MET[sport]*IMUL[i]/IMUL[SPORT_INT[sport]]*3.5*KG/200*min)}
+function paceOf(sport,km,min){if(!(km>0&&min>0))return '';const sec=Math.round(min*60/km);
+ if(sport==='Ride')return `${(km/(min/60)).toFixed(1)} km/h`;
+ if(sport==='Swim'){const s=Math.round(sec/10);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} per 100 m`}
+ return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} per km`}
+const e1rm=(w,n)=>Math.round((n<=1?w:w*(1+n/30))*10)/10;
+const LIFTS=['Squat','Bench press','Deadlift','Overhead press'];
+const SHIRTS=['#2f7dd1','#ff5c8a','#1f5f63','#f0a030','#d9534f','#7fd37a','#1d2a2b'];
+const HATS={none:{name:'No hat',cost:0},headband:{name:'Sweatband',cost:20},beanie:{name:'Beanie',cost:25},cap:{name:'Running cap',cost:30},party:{name:'Party hat',cost:40},crown:{name:'PB crown',cost:150}};
+const MOODS={glow:'Glowing, full of energy',normal:'Feeling good',sleepy:'A bit sleepy',bed:'Worn out and napping'};
+const MOODLONG={glow:'On fire. Your housemate is bursting with energy.',normal:'Feeling good. Keep it rolling.',sleepy:'A bit sleepy. A short workout will perk you up.',bed:'Worn out and wants a nap. Any activity wakes you up.'};
+const CHS=[{t:'Crew distance: run or walk 120 km this week',g:120},{t:'Crew distance: run or walk 100 km this week',g:100},{t:'Crew distance: run or walk 150 km this week',g:150}];
+const VTPL=[['Squat 110 kg × 3 (+5.2%)',204,'silver'],['10 km in 52:10 (+3.5%)',170,'bronze'],['First unassisted pull-up',100,'badge'],['Longest ride 82 km (+17.1%)',300,'gold'],['Bench press 80 kg × 1 (+3.2%)',164,'bronze']];
+const UNL={2:'terrace gym and spa'};
+
+const ROOMS={
+ living:{name:'Living room',x:30,top:124,w:180,ww:146,bg:'#f6e2c4'},
+ r1:{name:'Top floor, left',x:30,top:24,w:58,priv:true,bg:'#d6e4f3'},
+ r2:{name:'Top floor, middle',x:91,top:24,w:58,priv:true,bg:'#f9dbe5'},
+ r3:{name:'Top floor, right',x:152,top:24,w:58,priv:true,bg:'#d3eaf6'},
+ r4:{name:'Middle floor, left',x:30,top:74,w:58,priv:true,bg:'#fde4c0'},
+ r5:{name:'Middle floor, middle',x:91,top:74,w:58,priv:true,bg:'#d9eed2'},
+ roof:{name:"Kaki's Terrace",x:30,top:-25,w:180}
+};
+const LV=[0,2500];
+const PRIV=['r1','r2','r3','r4','r5'];
+const SLOTS=[];
+{const R=ROOMS.living;[8,52,98].forEach((o,i)=>SLOTS.push({id:'living-w'+(i+1),room:'living',kind:'wall',x:R.x+o,y:R.top+3}));
+ for(let i=0;i<5;i++)SLOTS.push({id:'living-f'+(i+1),room:'living',kind:'floor',x:R.x+3+i*29,y:R.top+44})}
+PRIV.forEach(k=>{const R=ROOMS[k];SLOTS.push({id:k+'-w1',room:k,kind:'wall',x:R.x+33,y:R.top+3},{id:k+'-f1',room:k,kind:'floor',x:R.x+31,y:R.top+44})});
+SLOTS.push({id:'zip',room:'living',kind:'zip',big:true,x:25,y:-16});
+SLOTS.push({id:'side-l',room:'living',kind:'side',big:true,x:9,y:6},{id:'side-r',room:'living',kind:'side',big:true,x:217,y:6});
+[['roof-f2',64],['roof-f4',139],['roof-f5',174]].forEach(([id,x])=>SLOTS.push({id,room:'roof',kind:'floor',big:true,x,y:19}));SLOTS.push({id:'roof-f1',room:'roof',kind:'floor',big:true,only:'pool',x:24,y:19});
+const SL=Object.fromEntries(SLOTS.map(s=>[s.id,s]));
+const TIERS={gold:{n:'Gold',c:'#ffd23f',r:'#ff5c8a'},silver:{n:'Silver',c:'#d7dde3',r:'#3aa0d8'},bronze:{n:'Bronze',c:'#d08a4a',r:'#7fd37a'},badge:{n:'Badge',c:'#4bc6e6',r:'#ff7a59'}};
+const tierOf=(imp,badge)=>badge?'badge':imp==null?'bronze':imp>=10?'gold':imp>=4?'silver':'bronze';
+const medalIcon=t=>{const T=TIERS[t];return `<svg class="md" viewBox="0 0 10 15" aria-hidden="true"><polygon points="1,0 4,0 6,7 3,7" fill="${T.r}"/><polygon points="9,0 6,0 4,7 7,7" fill="${T.r}" opacity=".8"/><circle cx="5" cy="10" r="4.4" fill="${T.c}"/><circle cx="5" cy="10" r="2.6" fill="none" stroke="#00000030" stroke-width=".8"/></svg>`};
+const CAT=[
+ {id:'plant',name:'Potted fern',kind:'decor',slot:'floor',cost:40,w:13},
+ {id:'poster',name:'Race poster',kind:'decor',slot:'wall',cost:30,w:12},
+ {id:'clock',name:'Wall clock',kind:'decor',slot:'wall',cost:35,w:12,perk:'Wall clock for your own room (the living room has its world clocks)'},
+ {id:'banner',name:'Crew pennant',kind:'decor',slot:'wall',cost:45,w:18},
+ {id:'painting',name:'Mountain painting',kind:'decor',slot:'wall',cost:50,w:16},
+ {id:'neon',name:'Neon sign',kind:'decor',slot:'wall',cost:90,w:18},
+ {id:'lamp',name:'Floor lamp',kind:'decor',slot:'floor',cost:60,w:12},
+ {id:'chair',name:'Comfy chair',kind:'decor',slot:'floor',cost:50,w:11},
+ {id:'beanbag',name:'Beanbag',kind:'decor',slot:'floor',cost:70,w:14},
+ {id:'shelf',name:'Bookshelf',kind:'decor',slot:'floor',cost:120,w:16},
+ {id:'sofa',name:'Cosy sofa',kind:'decor',slot:'floor',cost:150,w:26},
+ {id:'tv',name:'Telly',kind:'decor',slot:'floor',cost:180,w:22},
+ {id:'cat',name:'House cat',kind:'decor',slot:'floor',cost:220,w:11},
+ {id:'arcade',name:'Arcade cabinet',kind:'decor',slot:'floor',cost:260,w:14},
+ {id:'mats',name:'Yoga corner',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:200,w:24,build:1,perk:'+5% Bricks on yoga sessions'},
+ {id:'trophy',name:'Trophy wall',kind:'amenity',slot:'wall',room:'living',cost:250,w:22,build:1,perk:"Shows off the crew's newest medals"},
+ {id:'smoothie',name:'Smoothie bar',kind:'amenity',slot:'floor',room:'living',cost:300,w:24,build:1,perk:'Unlocks Recovery day: +20 Bricks once a week'},
+ {id:'rack',name:'Weights rack',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:400,w:24,build:1,perk:'+5% Bricks on strength sessions'},
+ {id:'tread',name:'Treadmill',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:450,w:24,build:1,perk:'+5% Bricks on runs'},
+ {id:'sauna',name:'Sauna',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:600,w:30,build:2,perk:'Saves your daily streak once a month'},
+ {id:'climb',name:'Climbing wall',kind:'project',slot:'side',room:'living',cost:900,w:22,perk:'+10% Bricks on strength sessions for everyone'},
+ {id:'pool',name:'Infinity pool',kind:'project',lvl2:true,slot:'floor',room:'roof',only:'roof-f1',cost:800,w:40,build:2,perk:'Take a dip on the terrace, plus +5% Bricks on swims'},
+ {id:'lounge',name:'Parasol lounge',kind:'project',slot:'floor',room:'roof',spot:'roof-f4',cost:700,w:34,perk:'Two poufs under a parasol on the terrace, and every kudos you give earns you +1 Brick'},
+ {id:'zip',name:'Flying fox',kind:'project',slot:'zip',room:'living',cost:1200,w:22,perk:'Tap the cable to swing from the top of Kaki\'s Terrace across the house to the garden'},
+ {id:'tub',name:'Rooftop hot tub',kind:'project',slot:'floor',room:'roof',cost:1600,w:34,perk:'+10% Bricks for everyone on weekends'}
+];
+const PERKS=[
+ {id:'shield',name:'Streak shield',cost:120,game:true,desc:'Protects your daily streak the next time you miss your goal'},
+ {id:'dj',name:'Playlist DJ',cost:60,desc:'You pick the music for the next crew session'},
+ {id:'route',name:'Choose the route',cost:80,desc:'You plan the next group run or ride'},
+ {id:'activity',name:'Pick the crew activity',cost:150,desc:'Climbing, padel, a hike: your call for the next meet-up'},
+ {id:'coffee',name:'Coffee on the crew',cost:250,desc:'Someone in the crew buys your post-workout coffee'}
+];
+const CATS=[['all','Everything'],['furniture','Furniture'],['wall','Wall decor'],['amenity','Amenities'],['group','Group builds'],['outfit','Outfits']];
+const C=Object.fromEntries(CAT.map(c=>[c.id,c]));
+
+const SPR={
+ bar:(x,b)=>{let s=r(x,b-27,1,27,'#6b4a2e')+r(x+33,b-27,1,27,'#6b4a2e');for(let i=0;i<6;i++){const c=i%2?'#fff6ea':'#ff5c8a';s+=r(x-1+i*6,b-30,6,4,c)+r(x+i*6,b-26,4,1,c)}
+  s+=r(x+3,b-19,28,1,'#6b4a2e')+[['#7fd37a',5,4],['#ffd23f',9,5],['#4bc6e6',13,3],['#ff7a59',20,4],['#c58b4f',25,5]].map(([c,o,h])=>r(x+o,b-19-h,2,h,c)+r(x+o,b-19-h,2,1,'#ffffff80')).join('');
+  return s+r(x+1,b-12,32,2,'#5a3a22')+r(x+2,b-10,30,10,'#9a6233')+r(x+2,b-6,30,1,'#7a4b2a')+r(x+8,b-15,2,3,'#c4f3ff')+r(x+23,b-15,2,3,'#ffd23f')+r(x+23,b-15,2,1,'#fff')},
+ plant:(x,b)=>r(x+3,b-6,8,6,'#b5562f')+r(x+2,b-7,10,2,'#d4703f')+r(x+5,b-18,3,11,'#2f7a3a')+r(x+1,b-15,4,7,'#4fae5a')+r(x+9,b-16,4,8,'#4fae5a')+r(x+6,b-20,2,3,'#7fd37a')+r(x+2,b-16,2,1,'#7fd37a'),
+ lamp:(x,b)=>`<circle cx="${x+6}" cy="${b-19}" r="9" fill="#ffe08a" opacity=".35"/>`+r(x+2,b-2,8,2,'#3d3d3d')+r(x+5,b-18,2,16,'#555')+r(x+1,b-24,10,6,'#ffcf4a')+r(x+2,b-25,8,1,'#ffe7a0'),
+ sofa:(x,b)=>r(x+2,b-17,22,8,'#c0413d')+r(x+3,b-16,20,1,'#e06a5f')+r(x,b-11,26,6,'#d9534f')+r(x,b-14,4,10,'#a83430')+r(x+22,b-14,4,10,'#a83430')+r(x+2,b-5,2,5,'#5a3a22')+r(x+22,b-5,2,5,'#5a3a22')+r(x+5,b-15,6,4,'#ffd23f'),
+ shelf:(x,b)=>{let s=r(x,b-27,16,27,'#7a4b2a')+r(x+1,b-26,14,25,'#4a2c16')+r(x+1,b-18,14,1,'#7a4b2a')+r(x+1,b-10,14,1,'#7a4b2a');
+   const bk=['#3aa0d8','#ff5c8a','#ffd23f','#7fd37a','#f4ecdf'];
+   [[b-18,7],[b-10,6],[b-1,7]].forEach(([y,h],j)=>{for(let i=0;i<4;i++){const d=(i+j)%2;s+=r(x+2+i*3,y-h+d,2,h-d,bk[(i+j)%5])}});return s},
+ tv:(x,b)=>r(x+1,b-8,20,8,'#6b4a2e')+r(x+2,b-6,7,1,'#8a6440')+r(x+12,b-6,7,1,'#8a6440')+r(x+3,b-21,16,12,'#222')+r(x+4,b-20,14,10,'#4bb4e6')+r(x+5,b-19,5,2,'#bfe8ff')+r(x+10,b-9,2,1,'#222'),
+ cat:(x,b)=>r(x+1,b-5,8,5,'#f0a040')+r(x+2,b-4,6,1,'#f7c27a')+r(x+6,b-9,5,4,'#f0a040')+r(x+6,b-10,1,1,'#f0a040')+r(x+10,b-10,1,1,'#f0a040')+r(x+7,b-8,1,1,'#222')+r(x+9,b-8,1,1,'#222')+r(x,b-9,1,5,'#f0a040'),
+ poster:(x,t)=>r(x,t,12,16,'#fff')+r(x+1,t+1,10,14,'#ff7a59')+r(x+5,t+3,2,2,'#fff')+r(x+4,t+5,4,4,'#fff')+r(x+3,t+9,2,3,'#fff')+r(x+7,t+9,2,3,'#fff')+r(x+2,t+13,8,1,'#ffd23f'),
+ clock:(x,t)=>`<circle cx="${x+6}" cy="${t+7}" r="6" fill="#6b4a2e"/><circle cx="${x+6}" cy="${t+7}" r="5" fill="#fff"/>`+r(x+6,t+3,1,4,'#222')+r(x+6,t+7,3,1,'#222'),
+ banner:(x,t)=>r(x,t,18,1,'#6b4a2e')+`<polygon points="${x},${t+1} ${x+18},${t+1} ${x+9},${t+14}" fill="#1f5f63"/>`+r(x+5,t+3,8,2,'#ffd23f')+r(x+7,t+6,4,1,'#ffd23f'),
+ trophy:(x,t)=>r(x,t,22,14,'#6b4a2e')+r(x+1,t+1,20,12,'#8a6440')+[['#ffd23f',4],['#d7dde3',11],['#d08a4a',18]].map(([c,o])=>r(x+o-1,t+2,2,4,'#ff5c8a')+`<circle cx="${x+o}" cy="${t+8}" r="2.5" fill="${c}"/>`).join(''),
+ smoothie:(x,b)=>r(x,b-12,24,12,'#9c6b3f')+r(x,b-13,24,2,'#e8e8e8')+r(x+2,b-9,9,6,'#7f522c')+r(x+13,b-9,9,6,'#7f522c')+r(x+3,b-15,8,2,'#444')+r(x+4,b-23,6,8,'#cdeefd')+r(x+5,b-20,4,5,'#ff7aa2')+r(x+4,b-24,6,1,'#444')+r(x+15,b-17,3,4,'#ffd23f')+r(x+19,b-17,3,4,'#7fd37a'),
+ rack:(x,b)=>r(x+2,b-24,2,24,'#444')+r(x+20,b-24,2,24,'#444')+r(x,b-2,24,2,'#333')+r(x-1,b-20,26,1,'#aaa')+r(x-1,b-23,2,7,'#222')+r(x+23,b-23,2,7,'#222')+r(x+6,b-6,12,1,'#777')+r(x+6,b-8,2,5,'#ff7a59')+r(x+16,b-8,2,5,'#ff7a59'),
+ tread:(x,b)=>r(x,b-4,24,3,'#333')+r(x+1,b-5,22,1,'#666')+r(x+18,b-22,2,18,'#555')+r(x+15,b-25,8,4,'#333')+r(x+16,b-24,6,2,'#4bb4e6')+r(x+2,b-1,2,1,'#222')+r(x+20,b-1,2,1,'#222'),
+ sauna:(x,b)=>r(x,b-28,30,28,'#b5793f')+[7,14,21].map(o=>r(x,b-o,30,1,'#9a6233')).join('')+r(x-2,b-31,34,4,'#7a4b2a')+r(x+11,b-20,9,20,'#7f522c')+r(x+13,b-18,5,6,'#ffe7a0')+r(x+3,b-25,5,5,'#ffe7a0')+r(x+22,b-25,5,5,'#ffe7a0'),
+ tub:(x,b)=>`<circle cx="${x+10}" cy="${b-19}" r="4" fill="#fff" opacity=".55"/><circle cx="${x+22}" cy="${b-23}" r="5" fill="#fff" opacity=".4"/>`+r(x,b-12,34,12,'#9a6233')+r(x,b-9,34,1,'#7a4b2a')+r(x,b-4,34,1,'#7a4b2a')+r(x+1,b-14,32,3,'#4bc6e6')+r(x+4,b-14,9,1,'#c4f3ff')+r(x+20,b-13,4,1,'#c4f3ff')
+,
+ painting:(x,t)=>r(x,t,16,13,'#c08a3e')+r(x+1,t+1,14,11,'#9ad7f0')+`<polygon points="${x+2},${t+10} ${x+7},${t+4} ${x+12},${t+10}" fill="#7a8a99"/>`+r(x+6,t+4,2,1,'#fff')+r(x+1,t+9,14,3,'#4fae5a')+`<circle cx="${x+12}" cy="${t+4}" r="1.6" fill="#ffd23f"/>`,
+ neon:(x,t)=>r(x,t+2,18,10,'#1d1d2b')+r(x+2,t+4,2,6,'#ff5c8a')+r(x+4,t+8,3,2,'#ff5c8a')+r(x+9,t+4,2,6,'#4bc6e6')+r(x+12,t+4,4,2,'#ffd23f')+r(x+13,t+6,2,4,'#ffd23f'),
+ chair:(x,b)=>chair(x+14,b),
+ beanbag:(x,b)=>`<ellipse cx="${x+7}" cy="${b-5}" rx="7" ry="5" fill="#ff7a59"/><ellipse cx="${x+6}" cy="${b-7}" rx="3" ry="1.5" fill="#ffa58a"/>`,
+ arcade:(x,b)=>r(x,b-28,14,28,'#2f3a8f')+r(x+1,b-27,12,3,'#ffd23f')+r(x+2,b-22,10,8,'#111')+r(x+3,b-21,8,6,'#7fd37a')+r(x+5,b-19,2,2,'#ffd23f')+r(x,b-13,14,3,'#3d4aa8')+r(x+3,b-13,1,2,'#ff5c8a')+r(x+8,b-12,3,1,'#ffd23f')+r(x+1,b-9,12,9,'#26307a'),
+ mats:(x,b)=>r(x,b-2,24,2,'#7fd37a')+r(x+1,b-3,22,1,'#9fe39a')+r(x+2,b-11,4,9,'#ff5c8a')+r(x+3,b-11,2,1,'#ffa0bd')+r(x+7,b-9,3,7,'#4bc6e6')+`<circle cx="${x+18}" cy="${b-7}" r="5" fill="#ffd23f"/>`+r(x+16,b-10,2,1,'#fff3b0'),
+ pool:(x,b)=>r(x,b-8,40,8,'#3aa0d8')+r(x,b-8,40,1,'#c4f3ff')+r(x+1,b-7,38,6,'#4bc6e6')+r(x+6,b-5,7,1,'#8fe0f2')+r(x+20,b-3,9,1,'#8fe0f2')+r(x+31,b-6,5,1,'#8fe0f2')+r(x+38,b-9,2,9,'#e9e3d6')+r(x,b-1,40,1,'#2f86ad')+r(x-3,b-7,3,1,'#8fe0f2')+r(x-2,b-6,2,2,'#4bc6e6')+r(x-2,b-4,1,3,'#4bc6e6')+`<rect x="${x}" y="${b-15}" width="40" height="7" fill="#ffffff22"/>`+r(x,b-15,40,1,'#ffffff66')+`<text class="rl" x="${x+38}" y="${b+3.4}" style="text-anchor:end">Infinity pool</text>`,
+ lounge:(x,b)=>`<polygon points="${x+1},${b-22} ${x+17},${b-30} ${x+33},${b-22}" fill="#ff7a59"/><polygon points="${x+13},${b-22} ${x+17},${b-30} ${x+21},${b-22}" fill="#fff6ea"/>`+r(x+16.5,b-22,1,22,'#5a3a22')+r(x+11,b-8,13,1.5,'#fff6ea')+r(x+16.5,b-6.5,1,6.5,'#c9b79c')+r(x+13,b-10,2,2,'#ffd23f')+r(x+19,b-11,2,3,'#7fd37a')+[x+1,x+24].map(px=>r(px,b-5,10,5,'#4bc6e6')+r(px,b-5,10,1,'#8fe0f2')+r(px+1,b-1,8,1,'#2f9cbf')).join(''),
+ climb:(x,t)=>{const h=174-t;let s=r(x,t,14,h,'#7a5a3c')+r(x+1,t+1,12,h-1,'#b8a184')+r(x+1,t+1,1,h-1,'#cdb898')+r(x+12,t+1,1,h-1,'#9c8466');
+  for(let y=t+28;y<174;y+=30)s+=r(x+1,y,12,.4,'#9c846688');
+  s+=`<polygon points="${x+1},${t+40} ${x+7},${t+52} ${x+1},${t+62}" fill="#a48c6e"/><polygon points="${x+13},${t+96} ${x+6},${t+104} ${x+13},${t+116}" fill="#a48c6e"/>`;
+  let q=7;const rnd=()=>{q=(q*16807)%2147483647;return q/2147483647};const H=['#ff5c8a','#ffd23f','#4bc6e6','#7fd37a','#ff7a59','#9b6bd6','#2f2f3a'];
+  for(let y=t+5;y<170;){const cx=x+2.2+rnd()*9.6,c=H[Math.floor(rnd()*H.length)],k=rnd();
+   if(k<.45){const rx=1.1+rnd()*1.9,ry=.8+rnd()*1.2,a=Math.round(rnd()*80-40);s+=`<ellipse cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${a} ${cx.toFixed(1)} ${y.toFixed(1)})" fill="${c}"/><ellipse cx="${cx.toFixed(1)}" cy="${(y+ry*.55).toFixed(1)}" rx="${(rx*.8).toFixed(1)}" ry="${(ry*.35).toFixed(1)}" fill="#00000030"/>`}
+   else if(k<.75){const w=2+rnd()*2.8;s+=`<path d="M${(cx-w/2).toFixed(1)} ${(y+.6).toFixed(1)} Q${cx.toFixed(1)} ${(y-1.6).toFixed(1)} ${(cx+w/2).toFixed(1)} ${(y+.6).toFixed(1)}Z" fill="${c}"/>`}
+   else{const w=1.1+rnd()*1.6;s+=`<polygon points="${(cx-w).toFixed(1)},${(y+.8).toFixed(1)} ${(cx+w*.3).toFixed(1)},${(y-1).toFixed(1)} ${(cx+w).toFixed(1)},${(y+.6).toFixed(1)}" fill="${c}"/>`}
+   s+=`<circle cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" r=".25" fill="#00000060"/>`;y+=2.2+rnd()*5.8}
+  return `<g style="shape-rendering:geometricPrecision">${s}</g>`+r(x+6.5,t-2,1,h+2,'#f4ecdf')+r(x+4.5,t-3,5,2,'#5a3a22')+r(x-2,170,18,4,'#3a6fb0')+r(x-2,170,18,1,'#5a8fd0')},
+ zip:()=>{const[x0,y0,x1,y1]=ZIP;return r(x0-2,y0-6,2,41,'#6b4a2e')+r(x0-1,y0-6,1,41,'#8a6440')+r(x0-5,y0-6,8,2,'#5a3a22')+r(x0-4,y0+30,10,2,'#a0703f')+r(x0-4,y0+30,10,1,'#c8955c')+`<circle cx="${x0}" cy="${y0}" r="1.3" fill="#ffd23f" stroke="#3a2a20" stroke-width=".4"/>`+r(x0-1,y0+6,6,4,'#ff7a59')+`<text class="bd" x="${x0+2}" y="${y0+9.2}" style="font-size:2.4px">GO</text>`+`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#2b1d16" stroke-width=".8" stroke-opacity=".35"/><line x1="${x0}" y1="${y0+.6}" x2="${x1}" y2="${y1+.6}" stroke="#ffffff33" stroke-width=".3"/>`+r(x1-1,y1-2,3,12,'#6b4a2e')+r(x1,y1-2,1,12,'#8a6440')+r(x1-3,y1+8,7,2,'#5a3a22')+`<circle cx="${x1}" cy="${y1}" r="1.1" fill="#ffd23f" stroke="#3a2a20" stroke-width=".4"/>`},
+ climbI:(x,t)=>r(x,t,22,17,'#8a6440')+r(x+1,t+1,20,15,'#c9a77a')+[[3,3,'#ff5c8a'],[9,6,'#ffd23f'],[15,2,'#4bc6e6'],[5,11,'#7fd37a'],[12,12,'#ff7a59'],[17,8,'#ff5c8a'],[8,1,'#7fd37a']].map(([a,c,k])=>r(x+a,t+c,2,2,k)).join('')
+};
+function scaffold(sl,c){const w=c.w,x=sl.x;
+ if(sl.kind==='wall')return r(x,sl.y,w,14,'#00000022')+r(x,sl.y,w,1,'#8a6440')+r(x,sl.y+13,w,1,'#8a6440')+`<text class="bd" x="${x+w/2}" y="${sl.y+8}">Building</text>`;
+ const b=sl.y,h=c.id==='sauna'?28:22;
+ return r(x,b-h,1,h,'#8a6440')+r(x+w-1,b-h,1,h,'#8a6440')+r(x,b-h,w,1,'#8a6440')+r(x,b-Math.round(h/2),w,1,'#8a6440')+`<line x1="${x}" y1="${b}" x2="${x+w}" y2="${b-h}" stroke="#8a6440" stroke-width=".8"/>`+r(x+w/2-8,b-8,16,6,'#ffd23f')+`<text class="bd" x="${x+w/2}" y="${b-3.6}">Building</text>`;
+}
+const catBed=(x,b)=>r(x,b-3,13,3,'#8a5a3b')+r(x+1,b-4,11,2,'#ff9eb8')+r(x+1,b-4,11,1,'#ffc2d2')+r(x,b-5,1,2,'#8a5a3b')+r(x+12,b-5,1,2,'#8a5a3b');
+const chair=(x,b)=>r(x,b-15,11,9,'#8a5a3b')+r(x+1,b-14,9,7,'#a8734a')+r(x+1,b-14,9,1,'#c08a58')+r(x-1,b-6,13,2,'#a8734a')+r(x,b-7,11,1,'#ff7a59')+r(x,b-4,1,4,'#6b4a2e')+r(x+10,b-4,1,4,'#6b4a2e');
+const bed=(x,b)=>r(x,b-12,2,12,'#5a341b')+r(x,b-6,26,6,'#7a4b2a')+r(x+24,b-8,2,8,'#5a341b')+r(x+2,b-8,22,2,'#fdf7ee')+r(x+2,b-10,6,2,'#fff')+r(x+9,b-9,15,3,'#6c8ff0')+r(x+9,b-9,15,1,'#8eaaf5');
+
+function hatSVG(h,c){
+ if(h==='beanie')return r(2,-17,5,2,c)+r(1,-15,7,2,c)+r(4,-18,1,1,'#fff');
+ if(h==='cap')return r(2,-16,5,2,c)+r(6,-15,3,1,c);
+ if(h==='headband')return r(1,-14,7,1,'#ff5c8a');
+ if(h==='party')return '<polygon points="2,-15 7,-15 4.5,-21" fill="#ffd23f"/>'+r(4,-22,1,1,'#ff5c8a');
+ if(h==='crown')return r(2,-17,5,2,'#ffd23f')+r(2,-18,1,1,'#ffd23f')+r(4,-19,1,2,'#ffd23f')+r(6,-18,1,1,'#ffd23f')+r(4,-17,1,1,'#ff5c8a');
+ return '';
+}
+function body(p,mood,sit,d){
+ const up=mood==='glow',closed=mood==='sleepy'||mood==='bed';
+ let s=(sit==='front'?r(1,-5,7,2,'#2d3047')+r(1,-5,7,1,'#3d4160')+r(2,-3,2,3,'#2d3047')+r(5,-3,2,3,'#2d3047')+r(1,0,3,1,'#1d1d1d')+r(5,0,3,1,'#1d1d1d'):sit?r(2,-5,8,2,'#2d3047')+r(8,-3,2,3,'#2d3047')+r(8,-1,3,1,'#1d1d1d'):'<rect class="l1" x="2" y="-4" width="2" height="4" fill="#2d3047"/><rect class="l2" x="5" y="-4" width="2" height="4" fill="#2d3047"/>')+r(1,-9,7,5,p.shirt);
+ s+=up?r(0,-13,1,5,p.shirt)+r(8,-13,1,5,p.shirt)+r(0,-14,1,1,p.skin)+r(8,-14,1,1,p.skin):r(0,-9,1,4,p.shirt)+r(8,-9,1,4,p.shirt)+r(0,-5,1,1,p.skin)+r(8,-5,1,1,p.skin);
+ s+=r(2,-14,5,5,p.skin)+r(2,-15,5,2,p.hair)+r(1,-14,1,3,p.hair);
+ s+=closed?r(3,-11,1,1,'#5a3a22')+r(5,-11,1,1,'#5a3a22'):r(3,-12,1,1,'#1d1d1d')+r(5,-12,1,1,'#1d1d1d')+r(3,-10,3,1,up?'#c0392b':'#9a5a4a');
+ return s+hatSVG(p.hat,p.hatC||'#1f5f63');
+}
+function avatarSVG(p,mood){
+ if(mood==='sit'){const md=p._m||'normal',cl=md==='sleepy'||md==='bed',up=md==='glow',D='#2d3047';
+  let s=r(0,-5,2,5,D)+r(-1,-1,3,1,'#1d1d1d')+r(0,-7,7,2,D)+r(3,-12,6,5,p.shirt);
+  s+=up?r(2,-16,1,5,p.shirt)+r(2,-17,1,1,p.skin):r(2,-12,1,4,p.shirt)+r(2,-8,1,1,p.skin);
+  s+=r(3,-17,5,5,p.skin)+r(3,-18,5,2,p.hair)+r(8,-17,1,3,p.hair);
+  s+=cl?r(4,-14,1,1,'#5a3a22')+r(6,-14,1,1,'#5a3a22'):r(4,-15,1,1,'#1d1d1d')+r(6,-15,1,1,'#1d1d1d')+r(4,-13,2,1,up?'#c0392b':'#9a5a4a');
+  return s+`<g transform="translate(1,-2)">${hatSVG(p.hat,p.hatC||'#1f5f63')}</g>`+(cl?'<text class="zz" x="10" y="-17">z</text>':'')}
+ if(mood==='lie')return r(3,-15,5,5,p.skin)+r(2,-15,2,5,p.hair)+r(3,-16,4,1,p.hair)+r(5,-14,2,1,'#5a3a22')+r(5,-12,2,1,'#5a3a22')+r(7,-12,17,4,'#6c8ff0')+r(7,-12,17,1,'#8eaaf5')+r(20,-13,3,1,'#6c8ff0')+r(7,-12,2,2,p.shirt)+'<text class="zz" x="25" y="-13">z z</text>';
+ if(mood==='bed')return `<g transform="rotate(-90)">${body(p,mood)}</g>`+r(-10,-9,11,9,'#6c8ff0')+r(-10,-9,11,1,'#8eaaf5')+'<text class="zz" x="-22" y="-8">z z</text>';
+ let s='<ellipse cx="4.5" cy="0" rx="5" ry="1.1" fill="#00000038"/>'+body(p,mood);
+ if(mood==='glow')s+=r(-3,-17,1,3,'#ffd23f')+r(-4,-16,3,1,'#ffd23f')+r(11,-12,1,3,'#ffd23f')+r(10,-11,3,1,'#ffd23f');
+ if(mood==='sleepy')s+='<text class="zz" x="9" y="-15">z</text>';
+ return s;
+}
+
+const LIVE={sb:null,uid:null,email:'',houseV:0,houseBase:null,ready:false};
+let S,UI={tab:'log',sport:'Run',min:40,hr:'',int:'auto',dkm:'',kcal:'',focus:'Full body',lift:'',tw:'',tr:'',mk:'lift',rd:'5',rkm:'',ex:'Squat',w:100,reps:3,km:15,t:'27:30',txt:'',wit:'mei',cq:'',cc:'all',aff:false,sort:'low',placing:null};
+const AV={};
+
+function localISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function isoWeek(d){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-((t.getDay()+6)%7)+3);const f=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-f)/864e5-3+((f.getDay()+6)%7))/7)}
+function initDate(o){const t=new Date();o.start=localISO(t);o.startNum=o.dayNum;o.dow=(t.getDay()+6)%7;o.week=isoWeek(t)}
+function dateOf(n){const [y,m,d]=S.start.split('-').map(Number);return new Date(y,m-1,d+(n-S.startNum))}
+const fmtDay=(d,long)=>d.toLocaleDateString('en-GB',long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'});
+function fresh(){const o={
+ v:4,dow:3,dayNum:1,week:12,kudos:0,fitbit:false,
+ me:{id:'me',name:'You',skin:'#f1c27d',hair:'#5a3825',shirt:'#2f7dd1',hat:'none',hats:['none'],store:[],bricks:420,xp:2310,steps:6420,stepGoal:8000,treat:false,dayStreak:5,weekStreak:3,sessions:2,goal:3,mins:[30,0,45,0,30,0,0],today:0,recovery:false,freezeUsed:false,
+  log:[{sport:'Strength',min:45,pts:63,src:'Manual',day:0},{sport:'Run',min:30,pts:44,src:'Strava',day:-2}],
+  medals:[{l:'First 10 km',t:'badge',d:-10},{l:'Bodyweight squat × 10',t:'badge',d:-6},{l:'Squat 90 kg × 2',t:'silver',d:-3}],
+  red:[],shields:0,wish:null,user:'',room:null},
+ friends:[
+  {id:'mei',room:null,name:'Mei',device:'Apple Watch via iOS Shortcut',skin:'#f3cfa6',hair:'#1d1d1d',shirt:'#ff5c8a',hat:'headband',mins:[40,0,55,30,0,45,20],sessions:3,goal:3,act:.8,sports:['Run','HIIT','Yoga'],knocked:false,
+   medals:[{l:'Longest run 21.1 km',t:'gold',d:-8},{l:'Half marathon finisher',t:'badge',d:-8},{l:'10 km in 49:30',t:'silver',d:-4},{l:'5 km in 24:51',t:'bronze',d:0}]},
+  {id:'arjun',room:null,name:'Arjun',device:'Garmin via Strava',skin:'#a8714a',hair:'#2a1a10',shirt:'#3aa0d8',hat:'cap',hatC:'#1d2a2b',mins:[0,60,0,0,50,0,10],sessions:2,goal:3,act:.6,sports:['Strength','Ride','Run'],knocked:false,
+   medals:[{l:'Longest ride 70 km',t:'silver',d:-12},{l:'Squat 130 kg × 2',t:'gold',d:-9},{l:'Bench press 90 kg × 3',t:'bronze',d:-5},{l:'First muscle-up',t:'badge',d:-2},{l:'Deadlift 140 kg × 2',t:'silver',d:1}]},
+  {id:'jo',room:null,name:'Jo',device:'Android phone, manual steps',skin:'#ecb98f',hair:'#c4692b',shirt:'#f0a030',hat:'none',mins:[0,0,30,0,0,25,15],sessions:2,goal:3,act:.45,sports:['Walk','Yoga','Swim'],knocked:false,
+   medals:[{l:'First 1 km swim',t:'badge',d:-7},{l:'Longest walk 18 km',t:'gold',d:-3}]},
+  {id:'sam',room:null,name:'Sam',device:'Fitbit via Fitbit API',skin:'#7a4a2a',hair:'#111111',shirt:'#4caf50',hat:'beanie',hatC:'#ff7a59',mins:[20,0,0,0,10,0,0],sessions:1,goal:2,act:.3,sports:['Walk','Ride'],knocked:false,
+   medals:[{l:'10,000 steps in a day',t:'badge',d:-6}]}
+ ],
+ items:[{slot:'living-f1',id:'plant',by:'Mei'},{slot:'living-f2',id:'sofa',by:'Mei'},{slot:'living-f3',id:'lamp',by:'Arjun'},{slot:'living-w1',id:'poster',by:'Arjun'},{slot:'living-w3',id:'painting',by:'Mei'}],
+ projs:{tub:{f:1240,by:{Mei:640,Arjun:600}},climb:{f:180,by:{Mei:100,Arjun:80}},lounge:{f:240,by:{Mei:140,Arjun:100}}},
+ pbs:{'lift:Squat':96,'lift:Bench press':70,'lift:Deadlift':120,'lift:Overhead press':45,long:14.2,'run:5':1720,'run:10':3690},
+ claims:[],
+ ch:{t:CHS[0].t,g:120,p:78},
+ feed:[{who:'arjun',t:'won a Silver medal: Deadlift 140 kg × 2 (+8.2%)',p:264,d:1,k:false},{who:'mei',t:'logged a 20-minute yoga',p:25,d:1,k:false},{who:'mei',t:'won a Bronze medal: 5 km in 24:51 (+3.2%)',p:164,d:0,k:false},{who:'arjun',t:'synced a 50-minute ride from Strava',p:68,d:0,k:false},{who:'arjun',t:'added a Floor lamp to the Living room',p:0,d:0,k:false},{who:'mei',t:'chipped in 60 Bricks to the Rooftop hot tub',p:0,d:-1,k:false},{who:'arjun',t:'moved in and claimed a room',p:0,d:-5,k:false},{who:'mei',t:'moved in and claimed a room',p:0,d:-6,k:false}]
+};initDate(o);[o.me,...o.friends].forEach(seedCal);CAT.filter(c=>c.kind==='project').forEach(c=>{o.projs[c.id]=o.projs[c.id]||{f:0,by:{}}});return o}
+
+const AF=()=>S.friends.filter(f=>f.room);
+const players=()=>[...(S.me.room?[S.me]:[]),...AF()];
+const dn=p=>p.id==='me'?(p.user||'You'):p.name;
+const ownerOf=k=>players().find(p=>p.room===k);
+const freeRooms=()=>PRIV.filter(k=>!ownerOf(k));
+const nm=id=>id==='me'||id===LIVE.uid?'You':(S.friends.find(f=>f.id===id)||{}).name||'A Kaki';
+const spent=()=>sum(S.items.map(i=>C[i.id].cost))+sum((S.me.store||[]).map(id=>(C[id]||{cost:0}).cost))+sum(Object.values(S.projs).map(P=>P.f));
+const projBy=n=>sum(Object.values(S.projs).map(P=>P.by[n]||0));
+const level=()=>LV.filter(t=>spent()>=t).length;
+const open=k=>level()>=(ROOMS[k].lvl||1);
+const has=id=>S.items.some(i=>i.id===id&&!(i.ready>S.dayNum));
+const built=id=>S.items.some(i=>i.id===id);
+const mood=p=>{const q=sum(p.mins)/WEEK_MIN;return q>=1?'glow':q>=.6?'normal':q>=.3?'sleepy':'bed'};
+const lvl=xp=>({n:Math.floor(xp/500)+1,into:xp%500});
+const ago=d=>{const n=S.dayNum-d;return n<=0?'Today':n===1?'Yesterday':n+' days ago'};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const dots=(n,g)=>`<span class="dots">${Array.from({length:Math.max(g,n)},(_,i)=>`<i class="d ${i<n?'on':''}"></i>`).join('')}</span>`;
+const RDIST=[['1','1 km'],['5','5 km'],['10','10 km'],['21.1','Half marathon'],['42.2','Marathon'],['other','Other distance']];
+const distName=km=>{const d=RDIST.find(x=>+x[0]===+km);return d?d[1]:km+' km'};
+const hms=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+function parseT(v){const p=String(v).trim().split(':');if(p.length<2||p.length>3||p.some(x=>!/^\d{1,3}$/.test(x)))return 0;const n=p.map(Number);if(n.slice(1).some(x=>x>59))return 0;return n.reduce((a,x)=>a*60+x,0)}
+const pbName=k=>k.startsWith('lift:')?k.slice(5)+', est. 1-rep max':k==='long'?'Longest run':k.startsWith('run:')?distName(k.slice(4))+' time':'5 km time';
+const fmt=(k,v)=>k.startsWith('lift:')?v+' kg':k==='long'?v+' km':hms(v);
+
+function validSlots(id,who='me'){const c=C[id];return SLOTS.filter(sl=>{const R=ROOMS[sl.room];return !S.items.some(i=>i.slot===sl.id)&&open(sl.room)&&(!R.priv||(ownerOf(sl.room)||{}).id===who)&&sl.kind===c.slot&&(c.room?sl.room===c.room:true)&&(sl.big||c.w<=26)&&(!sl.only||sl.only===c.id)&&(!c.only||sl.id===c.only)&&!(c.id==='clock'&&sl.room==='living')})}
+
+function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;const T=$('#toasts');T.prepend(t);while(T.children.length>3)T.lastChild.remove();setTimeout(()=>t.remove(),4500)}
+function feed(who,t,p,d){if(who!=='me')return;const e={who,t,p:p||0,d:d??S.dayNum,k:false};S.feed.unshift(e);S.feed=S.feed.slice(0,40);if(LIVE.ready)LIVE.sb.from('feed').insert({t:String(t).slice(0,200),pts:p||0}).select('id').single().then(({data})=>{if(data)e.fid=data.id})}
+function earn(n){const m=S.me,a=lvl(m.xp).n;m.bricks+=n;m.xp+=n;const b=lvl(m.xp).n;if(b>a)toast(`You reached player level ${b}!`)}
+function lvlToast(L){toast(`House level ${L}! The ${UNL[L]} on Kaki's Terrace is open.`)}
+function seedCal(p){if(p.cal)return;p.cal=p.mins.map(v=>v?Math.round(v*(6+Math.random()*4)):0);p.kcalAll=sum(p.cal)+(p.id==='me'?9400:Math.round(4000+Math.random()*8000))}
+function save(){if(LIVE.ready)queueSave()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.v===4?d:null}catch(e){return null}}
+function commit(){save();renderAll()}
+function unlimUI(){return;const u=$('#unlimb');if(u){u.setAttribute('aria-pressed',!!S.unlim);u.textContent=S.unlim?'Unlimited Bricks: on':'Unlimited Bricks'}}
+
+/* ---------- house ---------- */
+function medalRack(R,p){const M=p.medals||[];let s=r(R.x+2,R.top+4,26,1,'#8a6440')+r(R.x+2,R.top+13,26,1,'#8a6440');
+ M.slice(-16).forEach((m,i)=>{const T=TIERS[m.t],x=R.x+3+(i%8)*3,y=R.top+5+Math.floor(i/8)*9;s+=r(x,y,2,3,T.r)+`<circle cx="${x+1}" cy="${y+4.6}" r="1.4" fill="${T.c}"/>`});
+ if(M.length>16)s+=`<text class="rl" x="${R.x+28}" y="${R.top+24}">+${M.length-16}</text>`;
+ return `<g><title>${p.id==='me'?'Your':esc(dn(p))+"'s"} medals: ${M.length}</title>${s}</g>`}
+function room(k){const R=ROOMS[k],cx=R.x+R.w/2;
+ if(!open(k))return r(R.x,R.top,R.w,48,'#2e2622')+r(cx-4,R.top+14,8,7,'#ffd23f')+r(cx-3,R.top+10,1,4,'#ffd23f')+r(cx+2,R.top+10,1,4,'#ffd23f')+r(cx-3,R.top+10,6,1,'#ffd23f')+`<text class="lk" x="${cx}" y="${R.top+30}">${R.name}</text><text class="lk s" x="${cx}" y="${R.top+37}">House level ${R.lvl}</text><text class="lk s" x="${cx}" y="${R.top+43}">Room for a new friend</text>`;
+ let s=r(R.x,R.top,R.w,48,R.bg);
+ for(let i=4;i<R.w;i+=8)s+=r(R.x+i,R.top,1,44,'#0000000d');
+ s+=r(R.x,R.top+41,R.w,3,'#00000014')+r(R.x,R.top+44,R.w,4,'#a0703f')+r(R.x,R.top+44,R.w,1,'#b98450');
+ const ow=R.priv&&ownerOf(k);
+ s+=`<text class="rl" x="${R.x+R.w-2}" y="${R.top+47.4}">${esc(R.priv?(ow?dn(ow):'Free room'):R.name)}</text>`;
+ if(R.priv){s+=bed(R.x+2,R.top+44);if(ow)s+=medalRack(R,ow);else s+=r(R.x+33,R.top+16,20,9,'#ffffff99')+`<text class="rl" x="${R.x+51}" y="${R.top+22}">Free</text>`}
+ return s;
+}
+function drawHouse(){
+ let s='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset="1" stop-color="#ffe2b8"/></linearGradient></defs>';
+ s+=r(0,-60,240,270,'url(#sky)')+'<circle cx="208" cy="-2" r="20" fill="#fff1c9" opacity=".35"/><circle cx="208" cy="-2" r="13" fill="#fff1c9"/>';
+ s+=r(6,-12,24,5,'#fff6ea')+r(12,-16,12,4,'#fff6ea')+r(222,40,18,5,'#fff6ea')+r(2,60,20,4,'#fff6ea');
+ s+='<path d="M0 150 Q40 118 90 140 T180 132 T240 140 V210 H0Z" fill="#f2b08c"/><path d="M0 166 Q60 146 120 162 T240 158 V210 H0Z" fill="#e48f73"/>';
+ s+=r(0,174,240,36,'#79c25e')+r(0,174,240,3,'#93d675')+r(0,192,240,18,'#5ea84a')+r(108,177,24,33,'#e9c99a')+r(110,177,20,2,'#f4dcb6');
+ const tree=x=>r(x+6,146,4,30,'#6b4a2e')+`<circle cx="${x+8}" cy="140" r="11" fill="#3f8f4a"/><circle cx="${x+4}" cy="134" r="7" fill="#4fae5a"/><circle cx="${x+12}" cy="131" r="6" fill="#5cbf63"/>`;
+ {const sd=S.items.find(i=>i.id==='climb');const k=sd&&SL[sd.slot]?sd.slot:'';if(k!=='side-l')s+=tree(2);if(k!=='side-r')s+=tree(222)}
+ s+=r(22,174,196,3,'#5a3a22')+r(26,22,188,153,'#8a5a3b');
+ if(open('roof')){
+  s+=r(24,19,192,3,'#6b4a2e');
+  const pl=S.items.some(i=>i.id==='pool'),rx=pl?64:24;
+  for(let x=pl?74:26;x<214;x+=16)s+=r(x,6,2,13,'#7a4b2a');
+  s+=r(rx,6,216-rx,2,'#7a4b2a')+r(rx,12,216-rx,1,'#7a4b2a')+'<path d="M26 0 Q72 8 120 0 T214 0" stroke="#5a3a22" stroke-width=".5" fill="none"/>';
+  ['#ffd23f','#ff7a59','#7fd37a','#4bc6e6'].forEach((c,i)=>{for(let x=34+i*11;x<210;x+=44)s+=`<circle cx="${x}" cy="${3-Math.abs(((x-26)%94)-47)/47*2}" r="1.2" fill="${c}"/>`});
+  s+=r(91,-16,1,35,'#5a3a22')+r(148,-16,1,35,'#5a3a22')+r(85,-23,70,9,'#2e2622')+r(85,-23,70,1,'#4a3a32')+`<text class="lk" x="120" y="-16.6">Kaki's Terrace</text>`;
+  s+=SPR.bar(102,19)+[104,115,126].map(x=>r(x,12,9,1.5,'#ff5c8a')+r(x+4,13.5,1,5.5,'#5a3a22')+r(x+2,18,5,1,'#5a3a22')).join('');
+  s+=r(207,9,7,10,'#c96d3f')+'<circle cx="210.5" cy="5" r="5" fill="#4fae5a"/><circle cx="213" cy="3" r="3" fill="#5cbf63"/>';
+  s+=`<text class="rl" x="212" y="21.6">Chill-out bar</text>`;
+ }else{
+  s+='<polygon points="24,22 120,-4 216,22" fill="#c9b79c"/><polygon points="24,22 120,-4 120,0 30,22" fill="#d8c8ad"/>';
+  s+=r(44,6,2,16,'#6b4a2e')+r(194,6,2,16,'#6b4a2e')+r(44,8,152,1,'#6b4a2e');
+  s+=r(92,1,56,15,'#2e2622')+`<text class="lk" x="120" y="8">Roof terrace</text><text class="lk s" x="120" y="14">House level 2</text>`;
+ }
+ Object.keys(ROOMS).filter(k=>k!=='roof').forEach(k=>s+=room(k));
+ s+=r(152,74,58,48,'#e8d6bd')+r(152,118,58,4,'#a0703f');
+ for(let i=0;i<7;i++){const h=(i+1)*6;s+=r(194-i*6,118-h,6,h,'#a0703f')+r(194-i*6,118-h,6,1,'#c8955c')}
+ s+='<line x1="199" y1="102" x2="161" y2="75" stroke="#6b4a2e" stroke-width="1"/>'+r(190,96,1,9,'#6b4a2e')+r(176,86,1,9,'#6b4a2e');
+ s+=r(201,118,9,4,'#3a2a20')+r(201,118,9,1,'#c8955c')+r(200,108,1,10,'#6b4a2e')+r(200,108,10,1,'#6b4a2e')+'<text class="rl" x="170" y="121.4">Stairs</text>';
+ {s+=r(178,124,32,44,'#00000010');const H=[7,15,22,29,37,44];H.forEach((h,j)=>{s+=r(180+j*5,168-h,5,h,'#a0703f')+r(180+j*5,168-h,5,1,'#c8955c')});
+  s+='<line x1="181" y1="158" x2="209" y2="122" stroke="#6b4a2e" stroke-width="1"/>'+r(186,149,1,8,'#6b4a2e')+r(196,136,1,8,'#6b4a2e')}
+ [...S.items].filter(it=>SL[it.slot]).sort((a,b)=>(SL[a.slot].kind==='wall'?0:1)-(SL[b.slot].kind==='wall'?0:1)).forEach(it=>{const sl=SL[it.slot],c=C[it.id];if(!open(sl.room))return;
+  const bl=it.ready>S.dayNum;s+=`<g><title>${c.name}, ${bl?'under construction':'built'} by ${esc(it.by)}</title>${bl?scaffold(sl,c):it.id==='cat'?catBed(sl.x,sl.y):SPR[it.id](sl.x,sl.y)}</g>`});
+ $('#hs').innerHTML=s;
+}
+function drawSlots(){const g=$('#slots'),ban=$('#placing');
+ if(!UI.placing){g.innerHTML='';ban.hidden=true;return}
+ const c=C[UI.placing];
+ g.innerHTML=validSlots(c.id).map(sl=>sl.kind==='side'?`<rect class="slot" data-act="place" data-id="${sl.id}" x="${sl.x-1}" y="${sl.y-1}" width="16" height="${175-sl.y}"><title>Put the ${c.name} on the ${sl.id==='side-l'?'left':'right'} side</title></rect>`:sl.kind==='wall'?`<rect class="slot" data-act="place" data-id="${sl.id}" x="${sl.x-1}" y="${sl.y-1}" width="24" height="18"/>`:`<rect class="slot" data-act="place" data-id="${sl.id}" x="${sl.x-1}" y="${sl.y-28}" width="${sl.big?36:28}" height="28"/>`).join('');
+ ban.hidden=false;ban.innerHTML=`<span>${c.slot==='side'?`Tap the left or right side of the house for the ${c.name}`:`Pick a glowing spot for your ${c.name}`} ${UI.proj?'(paid for by the crew)':UI.free?'(free, it comes from your storage)':`(${BK} ${c.cost})`}</span><button class="sec" data-act="cancel">Cancel</button>`;
+}
+function houseBar(){const sp=spent(),L=level(),nx=LV[L],lo=LV[L-1];
+ return `<b class="px">House level ${L}</b><div class="bar"><i style="width:${nx?(sp-lo)/(nx-lo)*100:100}%"></i></div><span>Tap a room or a friend to walk there, a seat to sit, the pool to swim, ${built('climb')?'the rock wall to climb, ':''}${built('zip')?'the flying fox to ride, ':''}or your bed to lie down · ${sp.toLocaleString()} Bricks built${nx?` · ${(nx-sp).toLocaleString()} more opens the ${UNL[L+1]}`:' · everything is open'}</span>`}
+
+/* ---------- avatars ---------- */
+const STAIRS={name:'Stairs',x:152,top:74,w:58};
+const place=k=>ROOMS[k]||STAIRS;
+const reachable=k=>k==='stairs'||(ROOMS[k]&&open(k));
+const floorY=(k,x)=>k==='stairs'?118-(Math.min(6,Math.max(0,Math.floor((200-(x+4.5))/6)))+1)*6:place(k).top+44;
+const roomX=k=>{const R=place(k);return rnd(R.x+5,R.x+(R.ww||R.w)-14)};
+const roomLabel=k=>{const R=place(k);if(R.priv){const o=ownerOf(k);return !o?'a free room':o.id==='me'?'your room':`${dn(o)}'s room`}return k==='roof'?R.name:'the '+R.name};
+const where=p=>{const a=AV[p.id];return a?roomLabel(a.room):'the Living room'};
+const chairOf=p=>{const it=p.room&&S.items.find(i=>i.id==='chair'&&SL[i.slot]&&SL[i.slot].room===p.room&&!(i.ready>S.dayNum));return it?SL[it.slot]:null};
+const SEATS={chair:{n:1},pool:{n:2},lounge:{n:2},sofa:{n:2},beanbag:{n:1}};
+const FIX=[{slot:'fx-s1',x:104,y:17,name:'bar stool'},{slot:'fx-s2',x:115,y:17,name:'bar stool'},{slot:'fx-s3',x:126,y:17,name:'bar stool'}];
+function seatSpot(slot,i){if(String(slot).startsWith('fx-')){const f=FIX.find(x=>x.slot===slot);return f&&!i?{x:f.x,y:f.y,d:1,room:'roof',slot,i:0,name:f.name,swim:f.swim}:null}const sl=SL[slot],it=S.items.find(x=>x.slot===slot);if(!sl||!it||!SEATS[it.id]||it.ready>S.dayNum||i>=SEATS[it.id].n)return null;const b=sl.y;
+ if(it.id==='chair')return{x:sl.x+15,y:b-2,d:2,room:sl.room,slot,i,name:'Comfy chair'};if(it.id==='pool')return{x:sl.x+5+i*17,y:b,d:1,room:sl.room,slot,i,name:'infinity pool',swim:true};if(it.id==='lounge')return{x:sl.x+1+i*23,y:b,d:1,room:sl.room,slot,i,name:'lounge pouf'};if(it.id==='sofa')return{x:sl.x+3+i*11,y:b-6,d:6,room:sl.room,slot,i};return{x:sl.x+2,y:b-5,d:5,room:sl.room,slot,i}}
+const seatsIn=k=>(k==='roof'?FIX.map(f=>seatSpot(f.slot,0)):[]).concat(S.items.filter(it=>SEATS[it.id]&&SL[it.slot]&&SL[it.slot].room===k&&open(k)&&!(it.ready>S.dayNum)).flatMap(it=>[...Array(SEATS[it.id].n).keys()].map(i=>seatSpot(it.slot,i))));
+const takenBy=(sp,who)=>Object.entries(AV).some(([id,a])=>id!==who&&a.seat&&a.seat.slot===sp.slot&&a.seat.i===sp.i);
+const hereOf=()=>S.me.loc&&reachable(S.me.loc.room)?S.me.loc.room:S.me.room;
+function layout(){
+ players().forEach(p=>{const m=mood(p),a=AV[p.id]||(AV[p.id]={}),L=p.loc&&reachable(p.loc.room)?p.loc:null;
+  const room=L?L.room:p.room,lx=L?L.x:null;
+  if(a.room!==room||(lx!=null&&a.lx!==lx)){a.room=room;a.x=lx??roomX(room)}
+  a.lx=lx;a.mood=m;p._m=m;const act=p.act||'walk',home=room===p.room;let sp=null;
+  if(act==='sit'){if(p.id==='me'){if(!S.me.sit){const c=chairOf(p);if(c&&home)S.me.sit={slot:c.id,i:0}}sp=S.me.sit&&seatSpot(S.me.sit.slot,S.me.sit.i);if(sp&&sp.room!==room)sp=null}
+   else{if(p.sit)sp=seatSpot(p.sit.slot,p.sit.i);else if(home){const c=chairOf(p);sp=c&&seatSpot(c.id,0)}if(sp&&sp.room!==room)sp=null;if(sp&&S.me.sit&&S.me.sit.slot===sp.slot&&S.me.sit.i===sp.i)sp=null}}
+  a.seat=sp;a.pose=home&&act==='bed'?'bed':sp?(sp.swim?'swim':sp.side?'sit':'sitf'):m==='bed'?(home&&p.id!=='me'?'bed':'sleepy'):m;
+ });
+}
+const ZIP=[25,-16,233,166],ZIPH=24;
+const FLOOR={roof:0,r1:1,r2:1,r3:1,r4:2,r5:2,stairs:2,living:3};
+function pos(el,a){const R=place(a.room);let x,y;
+ if(a.pose==='bed'){x=R.x+2;y=R.top+44}else if(a.seat){x=a.seat.x;y=a.seat.y}else{x=a.x;y=floorY(a.room,a.x)}
+ const prev=el._p,f=FLOOR[a.room]+(a.pose==='bed'?'b':a.seat?'s'+a.seat.slot+a.seat.i:'');if(prev&&prev.x===x&&prev.y===y&&prev.f===f)return;el._p={x,y,f};
+ const set=()=>{el.style.transform=`translate(${x}px,${y}px)`};
+ clearTimeout(el._t);clearTimeout(el._t2);el.classList.remove('walk');el.style.opacity=1;el._climb=false;
+ if(!prev||!$('#house').classList.contains('ready')||matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transition='none';el.style.opacity=1;set();return}
+ if(prev.x===x&&prev.y===y&&prev.f===f)return;
+ const face=el.querySelector('.face');
+ if(prev.f===f){const d=Math.hypot(x-prev.x,y-prev.y),dur=Math.max(.35,d/16);
+  if(face&&Math.abs(x-prev.x)>1)face.setAttribute('transform',x<prev.x?'matrix(-1 0 0 1 9 0)':'');
+  el.style.transition=`transform ${dur}s linear`;el.classList.add('walk');set();
+  el._t=setTimeout(()=>el.classList.remove('walk'),dur*1000);return}
+ const P0=parseInt(prev.f),P1=parseInt(f);
+ if((P0===3)!==(P1===3)){const top=[201,124],bot=[175,168],mid=[196,112],fin=f.length>1?'j':'w',st=[];
+  if(P0===3){st.push(['w',...bot],['w',...top]);if(P1===2)st.push(['j',...mid],[fin,x,y]);else st.push(['j',x,y])}
+  else{if(P0===2)st.push(['w',...mid]);st.push(['j',...top],['w',...bot],[fin,x,y])}
+  return climb(el,prev,st)}
+ el.style.transition='opacity .25s';el.style.opacity=0;
+ el._t=setTimeout(()=>{el.style.transition='none';set();void el.getBoundingClientRect();el.style.transition='opacity .25s';el.style.opacity=1},270);
+}
+function climb(el,from,st){let cx=from.x,cy=from.y;try{const m=new DOMMatrix(getComputedStyle(el).transform);if(m.e||m.f){cx=m.e;cy=m.f}}catch(e){}el.style.transition='none';el.style.transform=`translate(${cx}px,${cy}px)`;void el.getBoundingClientRect();const face=()=>el.querySelector('.face');el._climb=true;
+ const next=i=>{if(i>=st.length){el.classList.remove('walk');el._climb=false;return}const [k,x,y]=st[i];
+  if(k==='w'){const d=Math.hypot(x-cx,y-cy),dur=Math.max(.2,d/20);const fc=face();if(fc&&Math.abs(x-cx)>1)fc.setAttribute('transform',x<cx?'matrix(-1 0 0 1 9 0)':'');
+   el.style.transition=`transform ${dur}s linear`;el.classList.add('walk');el.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;el._t=setTimeout(()=>next(i+1),dur*1000);return}
+  el.classList.remove('walk');el.style.transition='opacity .2s';el.style.opacity=0;
+  el._t=setTimeout(()=>{el.style.transition='none';el.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;void el.getBoundingClientRect();el.style.transition='opacity .2s';el.style.opacity=1;el._t=setTimeout(()=>next(i+1),200)},220)};
+ next(0)}
+function wrapSay(t){const W=t.split(/\s+/),L=[];let c='';W.forEach(w=>{while(w.length>18){if(c){L.push(c);c=''}L.push(w.slice(0,18));w=w.slice(18)}if(!w)return;if(!c)c=w;else if((c+' '+w).length<=18)c+=' '+w;else{L.push(c);c=w}});if(c)L.push(c);return L.slice(0,3)}
+function bubble(t,cx,top){const L=wrapSay(t),w=Math.max(14,Math.max(...L.map(l=>l.length))*2.15+6),h=L.length*4.8+3,y=top-h-3;
+ return `<g class="sb"><rect x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="2" fill="#fffdf7" stroke="#2b1d16" stroke-width=".5"/><polygon points="${cx-2},${y+h-.3} ${cx+2},${y+h-.3} ${cx},${y+h+2.6}" fill="#fffdf7" stroke="#2b1d16" stroke-width=".5" stroke-linejoin="round"/><rect x="${cx-1.7}" y="${y+h-.9}" width="3.4" height="1" fill="#fffdf7"/>${L.map((l,i)=>`<text x="${cx}" y="${y+4.6+i*4.8}">${esc(l)}</text>`).join('')}</g>`}
+const SAY_MS=8*3600e3;
+const sayOf=p=>p.say&&Date.now()-(p.say.ts||0)<SAY_MS?p.say.t:'';
+function renderAvatars(){layout();const g=$('#avs');
+ players().forEach(p=>{let el=g.querySelector(`[data-id="${p.id}"]`);
+  if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','av');el.setAttribute('data-act','who');el.setAttribute('data-id',p.id);g.appendChild(el)}
+  const a=AV[p.id],sy=sayOf(p),k=a.pose+(a.seat?a.seat.d:'')+p.hat+p.shirt+'|'+sy;
+  if(el.getAttribute('data-k')!==k){el.setAttribute('data-k',k);
+   const ty=p.hat==='party'?-24:(p.hat==='none'||p.hat==='headband')?-18:-21;
+   el.innerHTML=`<title>${esc(dn(p))}: ${MOODS[a.mood]}${sy?` · “${esc(sy)}”`:''}</title>`+(a.pose==='swim'?`${r(1,-9,7,2,p.skin)+r(2,-14,5,5,p.skin)+r(2,-15,5,2,p.hair)+r(1,-14,1,3,p.hair)+r(3,-12,1,1,'#1d1d1d')+r(5,-12,1,1,'#1d1d1d')+r(3,-10,3,1,'#c0392b')+r(-2,-7,13,1,'#c4f3ff')+r(-1,-6,11,6,'#4bc6e6')}<text class="nm" x="4.5" y="-17">${esc(dn(p))}</text>${sy?bubble(sy,4.5,-21.5):''}`:a.pose==='bed'?`${avatarSVG(p,'lie')}<text class="nm" x="15" y="-19">${esc(dn(p))}</text>${sy?bubble(sy,15,-23):''}`:a.pose==='sitf'?`${body(p,a.mood==='bed'?'sleepy':a.mood,'front',a.seat.d)}${a.mood==='sleepy'||a.mood==='bed'?'<text class="zz" x="9" y="-15">z</text>':''}<text class="nm" x="4.5" y="${ty}">${esc(dn(p))}</text>${sy?bubble(sy,4.5,ty-4.5):''}`:a.pose==='sit'?`${avatarSVG(p,'sit')}<text class="nm" x="5.5" y="${ty-3}">${esc(dn(p))}</text>${sy?bubble(sy,5.5,ty-7.5):''}`:`<g class="face"><g class="bob">${avatarSVG(p,a.pose)}</g></g><text class="nm" x="4.5" y="${ty}">${esc(dn(p))}</text>${sy?bubble(sy,4.5,ty-4.5):''}`)}
+  pos(el,a)});
+}
+const CLOCKS=[['Singapore','Asia/Singapore',71],['London','Europe/London',169]];
+function zoneTime(z){const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());return [+p.find(x=>x.type==='hour').value,+p.find(x=>x.type==='minute').value]}
+function drawClocks(){const y=ROOMS.living.top+10;
+ $('#clk').innerHTML=CLOCKS.map(([n,z,cx])=>{const [h,m]=zoneTime(z),day=h>=7&&h<19,face=day?'#fffdf6':'#2b3a55',ink=day?'#1d1d1d':'#f4ecdf';
+  const ma=m/60*2*Math.PI,ha=((h%12)+m/60)/12*2*Math.PI;
+  const hand=(a,l,w)=>`<line x1="${cx}" y1="${y}" x2="${(cx+Math.sin(a)*l).toFixed(2)}" y2="${(y-Math.cos(a)*l).toFixed(2)}" stroke="${ink}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const ticks=[0,1,2,3].map(i=>{const a=i*Math.PI/2;return `<circle cx="${(cx+Math.sin(a)*4.2).toFixed(2)}" cy="${(y-Math.cos(a)*4.2).toFixed(2)}" r=".35" fill="${ink}"/>`}).join('');
+  return `<g><title>${n}: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}</title><circle cx="${cx}" cy="${y}" r="6.2" fill="#6b4a2e"/><circle cx="${cx}" cy="${y}" r="5.3" fill="${face}"/>${ticks}${hand(ha,2.7,.8)}${hand(ma,3.9,.5)}<circle cx="${cx}" cy="${y}" r=".6" fill="#ff5c8a"/><text class="wl" x="${cx}" y="${y+10.5}">${n}</text></g>`}).join('');
+}
+function uname(){return String(UI.uname||'').trim()}
+function uValid(){const u=uname();return /^[A-Za-z0-9 _-]{2,16}$/.test(u)&&!S.friends.some(f=>f.name.toLowerCase()===u.toLowerCase())&&u.toLowerCase()!=='you'}
+function uMsg(){const u=uname();if(!u)return 'Letters, numbers, spaces, - or _. 2 to 16 characters.';if(!/^[A-Za-z0-9 _-]{2,16}$/.test(u))return 'Use 2 to 16 letters, numbers, spaces, - or _.';if(!uValid())return 'Someone in the crew already has that name.';return 'Looks good!'}
+const canMove=()=>uValid()&&UI.pick&&!ownerOf(UI.pick);
+function joinRoom(f,k){f.room=k;feed(f.id,'moved in and claimed a room')}
+function onbHouse(){let s=r(22,16,196,4,'#6b4a2e')+'<polygon points="22,20 120,4 218,20" fill="#c9b79c"/>'+r(22,20,196,156,'#8a5a3b')+r(16,176,208,3,'#5a3a22');
+ PRIV.forEach(k=>{const R=ROOMS[k],cx=R.x+R.w/2,ow=ownerOf(k),sel=UI.pick===k,fl=R.name.split(',')[0];
+  let g=r(R.x,R.top,R.w,48,R.bg)+r(R.x,R.top+44,R.w,4,'#a0703f')+bed(R.x+2,R.top+44);
+  if(ow)g+=r(R.x,R.top,R.w,48,'#2e2622d9')+`<text class="pn" x="${cx}" y="${R.top+21}">${esc(dn(ow))}</text><text class="ps tk" x="${cx}" y="${R.top+29}">Taken</text>`;
+  else g+=`<rect class="rm" x="${R.x+1}" y="${R.top+1}" width="${R.w-2}" height="46" rx="2"/><text class="pn" id="${sel?'pick-sel':''}" x="${cx}" y="${R.top+21}">${sel?esc(uname()||'Your room'):'Vacant'}</text><text class="ps" x="${cx}" y="${R.top+29}">${sel?'Your pick':fl}</text>`;
+  s+=ow?`<g aria-label="${esc(R.name)}, taken by ${esc(dn(ow))}" role="img">${g}</g>`:`<g class="pk${sel?' on':''}" data-act="pick" data-id="${k}" role="button" tabindex="0" aria-pressed="${sel}" aria-label="${esc(R.name)}, vacant"><title>${esc(R.name)}</title>${g}</g>`});
+ s+=r(152,74,58,48,'#e8d6bd')+r(152,118,58,4,'#a0703f');for(let i=0;i<7;i++){const h=(i+1)*6;s+=r(194-i*6,118-h,6,h,'#a0703f')}
+ s+=`<text class="ps" x="181" y="84">Stairs</text>`;
+ const L=ROOMS.living;s+=r(L.x,L.top,L.w,48,L.bg)+r(L.x,L.top+44,L.w,4,'#a0703f');[7,15,22,29,37,44].forEach((h,j)=>s+=r(180+j*5,168-h,5,h,'#a0703f'));
+ s+=`<text class="pn" x="104" y="${L.top+22}">Living room</text><text class="ps" x="104" y="${L.top+30}">Shared by everyone</text>`+r(108,168,24,8,'#e9c99a');
+ return `<svg class="pickh" viewBox="12 2 216 180" aria-label="Choose your room">${s}</svg>`}
+function renderOnb(){const o=$('#onb');if(S.me.room){o.hidden=true;return}
+ const typing=document.activeElement&&document.activeElement.id==='u-name';o.hidden=false;
+ const tiles=onbHouse();
+ o.innerHTML=`<div class="onb card" role="dialog" aria-modal="true" aria-labelledby="onbt"><h2 id="onbt">Welcome to the Clubhouse</h2>
+ <p>Pick a username and claim a room. Rooms are first come, first served, and the one you claim is yours for good, with your name on it.</p>
+ <label for="u-name">Username</label><input id="u-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="e.g. trailblazer" value="${esc(UI.uname||'')}"><small id="u-msg" class="${uValid()?'ok':''}">${uMsg()}</small>
+ <h3 style="margin-top:18px">Choose your room</h3><p class="small" style="margin:0 0 8px">Tap a vacant room in the house.</p>${tiles}
+ <p class="small" id="onb-note">${UI.onbNote||`${AF().length} Kaki${AF().length===1?' has':'s have'} moved in. ${freeRooms().length} room${freeRooms().length===1?'':'s'} left.`}</p>
+ <button id="movein" data-act="movein" ${canMove()?'':'disabled'}>Move in</button></div>`;
+ if(typing){const i=$('#u-name');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+async function moveIn(){if(!canMove())return;const m=S.me,u=uname(),k=UI.pick,b=$('#movein');if(b)b.disabled=true;
+ const {error}=await LIVE.sb.from('players').insert({id:LIVE.uid,username:u,room:k,data:{}});
+ if(error){const dup=error.code==='23505',rm=String(error.message).includes('room');UI.onbNote=dup?(rm?'Someone just claimed that room. First come, first served! Pick another.':'That username was just taken. Try another one.'):'Could not move in: '+esc(error.message);if(dup&&rm)UI.pick=null;await refresh();renderOnb();return}
+ m.user=u;m.room=k;m.loc=null;UI.pick=null;UI.onbNote='';feed('me','moved in and claimed a room');commit();toast(`Welcome, ${esc(u)}! This room is yours for good.`)}
+function arrivals(){return;clearTimeout(UI.arrT);if(!S.me.room)return;UI.arrT=setTimeout(()=>{const f=S.friends.find(x=>!x.room),fr=freeRooms();if(!f||!fr.length)return;joinRoom(f,pick(fr));toast(`${f.name} just moved in and claimed ${fr.length===1?'the last room':'a room'}`);commit();arrivals()},4500)}
+function wallHit(){const it=S.items.find(i=>i.id==='climb');if(!it||!SL[it.slot])return '';const sl=SL[it.slot];return `<rect class="seat" data-act="climbwall" x="${sl.x-1}" y="${sl.y}" width="16" height="${174-sl.y}"><title>Climb the wall up to Kaki's Terrace</title></rect>`}
+function zipHit(){return wallHit()+(built('zip')?`<line class="ziphit" data-act="zip" x1="${ZIP[0]}" y1="${ZIP[1]}" x2="${ZIP[2]}" y2="${ZIP[3]}"><title>Ride the flying fox</title></line><rect class="seat" data-act="zip" x="${ZIP[0]-6}" y="${ZIP[1]-6}" width="12" height="41"><title>Ride the flying fox</title></rect>`:'')}
+function drawHit(){const R=Object.keys(ROOMS).filter(k=>k!=='roof'&&open(k)).map(k=>[k,ROOMS[k].x,ROOMS[k].top,ROOMS[k].w,48]);
+ R.push(['stairs',152,74,58,48]);if(open('roof'))R.push(['roof',26,-14,188,34]);
+ $('#hit').innerHTML=R.map(([k,x,y,w,h])=>`<rect class="hit" data-room="${k}" x="${x}" y="${y}" width="${w}" height="${h}"><title>Walk to ${esc(roomLabel(k))}</title></rect>`).join('')+'<rect class="hit" data-room="stairs" x="178" y="124" width="32" height="44"><title>Take the stairs up</title></rect>'
+  +(S.me.room?`<rect class="seat" data-act="liebed" x="${ROOMS[S.me.room].x+2}" y="${ROOMS[S.me.room].top+30}" width="27" height="14"><title>Lie on your bed</title></rect>`:'')+R.flatMap(([k])=>seatsIn(k)).map(sp=>{const it=S.items.find(x=>x.slot===sp.slot),nm=sp.name||C[it.id].name;return `<rect class="seat" data-act="sit" data-slot="${sp.slot}" data-i="${sp.i}" x="${sp.x-1}" y="${sp.y-15}" width="11" height="16"><title>${sp.swim?'Take a dip in the infinity pool':'Sit on the '+esc(nm)}</title></rect>`}).join('')+zipHit()}
+function rideWall(){const el=$('#avs [data-id="me"]'),it=S.items.find(i=>i.id==='climb');if(!el||UI.zipping||!it)return;UI.zipping=true;
+ const L=it.slot==='side-l',sl=SL[it.slot],wx=sl.x+2.5,R=ROOMS.living,ex=L?R.x+3:R.x+R.ww-12,tx=L?ROOMS.roof.x+3:ROOMS.roof.x+ROOMS.roof.w-17,top=ROOMS.roof.top+44;
+ goTo('living',ex+4.5);let n=0;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const wait=()=>{if((el._climb||el.classList.contains('walk'))&&n++<120){setTimeout(wait,150);return}go()};
+ const land=()=>{el.querySelector('.zt')?.remove();el.classList.remove('zipping','walk');el._climb=false;el._p={x:tx,y:top,f:'0'};UI.zipping=false;
+  feed('me','climbed the rock wall all the way to the terrace!');toast('You topped out on the climbing wall!');S.me.loc={room:'roof',x:tx};S.me.act='walk';S.me.sit=null;save();renderAvatars();renderMe()};
+ const go=()=>{clearTimeout(el._t);clearTimeout(el._t2);el._climb=true;el.classList.add('zipping');
+  const p=S.me,t=document.createElementNS('http://www.w3.org/2000/svg','g');t.setAttribute('class','zt');
+  t.innerHTML=r(0,-18,2,6,p.shirt)+r(7,-18,2,6,p.shirt)+r(0,-20,2,2,p.skin)+r(7,-20,2,2,p.skin);
+  const mv=(x,y,d,ease,cb)=>{el.style.transition=`transform ${d}s ${ease}`;el.style.transform=`translate(${x}px,${y}px)`;el._t=setTimeout(cb,d*1000+40)};
+  if(rm){el.style.transition='none';el.style.transform=`translate(${tx}px,${top}px)`;setTimeout(land,300);return}
+  el.style.transition='opacity .25s';el.style.opacity=0;
+  el._t=setTimeout(()=>{el.style.transition='none';el.style.transform=`translate(${wx}px,176px)`;void el.getBoundingClientRect();el.style.transition='opacity .25s';el.style.opacity=1;el.appendChild(t);
+   const f=el.querySelector('.face');if(f)f.setAttribute('transform','');
+   const stops=[];for(let y=176;y>top+2;y-=16+Math.round(Math.random()*6))stops.push(Math.max(top,y-16));stops.push(top-6);
+   let i=0;const step=()=>{if(i>=stops.length){el.classList.remove('walk');t.remove();mv(tx,top,Math.abs(tx-wx)/16,'linear',land);el.classList.add('walk');return}
+    const y=stops[i++],sway=(i%2?-1:1)*1.5;el.classList.add('walk');t.setAttribute('transform',i%2?'translate(0,-2)':'');
+    mv(wx+sway,y,.55,'cubic-bezier(.3,.7,.4,1)',()=>{el.classList.remove('walk');el._t=setTimeout(step,180+Math.random()*220)})};
+   el._t=setTimeout(step,300)},280)};
+ wait()}
+function rideZip(){const el=$('#avs [data-id="me"]');if(!el||UI.zipping||!built('zip'))return;UI.zipping=true;
+ const [x0,y0,x1,y1]=ZIP,k=(y1-y0)/(x1-x0),cy=x=>y0+(x-x0)*k,sx=ROOMS.roof.x+3,ex=x0+(176-ZIPH-y0)/k-4.5;
+ goTo('roof',sx+4.5);let n=0;
+ const wait=()=>{if((el._climb||el.classList.contains('walk'))&&n++<120){setTimeout(wait,150);return}go()};
+ const land=()=>{el.querySelector('.zt')?.remove();el.classList.remove('zipping');el._climb=false;el._p={x:ex,y:176,f:'3'};UI.zipping=false;
+  feed('me','rode the flying fox across the house!');S.me.loc={room:'living',x:ROOMS.living.x+ROOMS.living.ww-12};S.me.act='walk';S.me.sit=null;save();renderAvatars();renderMe()};
+ const go=()=>{const ax=sx,ay=cy(sx+4.5)+ZIPH;clearTimeout(el._t);clearTimeout(el._t2);el._climb=true;el.classList.remove('walk');el.classList.add('zipping');
+  const f=el.querySelector('.face');if(f)f.setAttribute('transform','');
+  const t=document.createElementNS('http://www.w3.org/2000/svg','g');t.setAttribute('class','zt');
+  t.innerHTML=r(1.5,-ZIPH-1.5,6,3,'#ff7a59')+r(4,-ZIPH+1.5,1,2,'#2b1d16')+`<line x1="4.5" y1="${-ZIPH+3}" x2="1" y2="-12" stroke="#2b1d16" stroke-width=".6"/><line x1="4.5" y1="${-ZIPH+3}" x2="8" y2="-12" stroke="#2b1d16" stroke-width=".6"/>`+r(0,-12.5,2,1.5,'#2b1d16')+r(7,-12.5,2,1.5,'#2b1d16');
+  el.appendChild(t);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transition='none';el.style.transform=`translate(${ex}px,176px)`;setTimeout(land,400);return}
+  el.style.transition='transform .25s ease-out';el.style.transform=`translate(${ax}px,${ay}px)`;
+  el._t=setTimeout(()=>{el.style.transition='transform 3.2s cubic-bezier(.45,.05,.7,1)';el.style.transform=`translate(${ex}px,${cy(ex+4.5)+ZIPH}px)`;toast('Wheee!');
+   el._t=setTimeout(()=>{el.style.transition='transform .3s ease-in';el.style.transform=`translate(${ex}px,176px)`;el._t=setTimeout(land,320)},3250)},300)};
+ wait()}
+function sitOn(slot,i){if(UI.zipping)return;const sp=seatSpot(slot,i);if(!sp||!reachable(sp.room))return;if(takenBy(sp,'me')){toast('Someone is already sitting there');return}
+ const m=S.me;m.act='sit';m.sit={slot,i};m.loc={room:sp.room,x:sp.x};save();renderAvatars();renderMe()}
+function goTo(k,x){if(UI.zipping)return;if(!reachable(k))return;const P=place(k);
+ x=x==null?roomX(k):Math.round(Math.min(P.x+(P.ww||P.w)-12,Math.max(P.x+3,x-4.5)));
+ S.me.loc={room:k,x};S.me.act='walk';S.me.sit=null;save();renderAvatars();renderMe()}
+/* ---------- roaming house cats ---------- */
+const PETS={};
+const catRooms=()=>Object.keys(ROOMS).filter(k=>open(k));
+const catX=k=>{const R=place(k);return rnd(R.x+3,R.x+(R.ww||R.w)-14)};
+function petMove(el,st,x,y,fade){const face=el.querySelector('.cf');
+ if(face&&Math.abs(x-st.x)>1)face.setAttribute('transform',x<st.x?'matrix(-1 0 0 1 11 0)':'');
+ if(fade){el.style.transition='opacity .35s';el.style.opacity=0;setTimeout(()=>{el.style.transition='none';el.style.transform=`translate(${x}px,${y}px)`;void el.getBoundingClientRect();el.style.transition='opacity .35s';el.style.opacity=1},380)}
+ else{const d=Math.hypot(x-st.x,y-st.y),t=Math.max(.4,d/14);el.style.transition=`transform ${t}s linear`;el.classList.add('walk');el.style.transform=`translate(${x}px,${y}px)`;clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('walk'),t*1000)}
+ st.x=x;st.y=y}
+function renderPets(){const g=$('#pets');if(!g)return;const cats=S.items.filter(i=>i.id==='cat'&&SL[i.slot]&&open(SL[i.slot].room)&&!(i.ready>S.dayNum)),keys=cats.map(i=>i.slot);
+ [...g.children].forEach(el=>{if(!keys.includes(el.dataset.k)){el.remove();delete PETS[el.dataset.k]}});
+ cats.forEach(it=>{const k=it.slot;if(g.querySelector(`[data-k="${k}"]`))return;const sl=SL[k];
+  const st=PETS[k]={room:sl.room,x:sl.x+1,y:sl.y-1};
+  const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','pet');el.setAttribute('data-act','pet');el.dataset.k=k;
+  el.innerHTML=`<title>House cat. Tap to pet.</title><g class="cf">${SPR.cat(0,0)}</g><text class="heart" x="6" y="-12" fill="#ff5c8a" style="font-size:6px" text-anchor="middle">♥</text>`;
+  el.style.transform=`translate(${st.x}px,${st.y}px)`;g.appendChild(el)});
+}
+function catWander(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll('#pets .pet').forEach(el=>{const st=PETS[el.dataset.k];if(!st||Math.random()<.4)return;
+  if(Math.random()<.3){const R=catRooms().filter(k=>k!==st.room),k=R[Math.floor(Math.random()*R.length)];if(!k)return;st.room=k;const x=catX(k);petMove(el,st,x,floorY(k,x),true)}
+  else{const x=catX(st.room);petMove(el,st,x,floorY(st.room,x),false)}});
+}
+function wander(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ layout();
+  players().forEach(p=>{const a=AV[p.id];if(!a||a.pose==='bed'||a.seat||Math.random()<.55)return;const e0=$(`#avs [data-id="${p.id}"]`);if(e0&&e0._climb)return;a.x=roomX(a.room);const el=$(`#avs [data-id="${p.id}"]`);if(el)pos(el,a)});
+}
+
+/* ---------- me ---------- */
+function renderMe(){const m=S.me,w=m.wish&&entries().find(x=>x.id===m.wish),md=mood(m),L=lvl(m.xp),q=Math.min(1,m.steps/m.stepGoal),C2=113.1;
+ $('#me').innerHTML=`<div class="mehead"><svg viewBox="-4 -23 17 24" class="mini" aria-hidden="true">${avatarSVG(m,md==='bed'?'sleepy':md)}</svg>
+  <div><h2>${esc(m.user||'You')} <span class="lv">Level ${L.n}</span></h2><p class="mood">${MOODLONG[md]} ${sum(m.mins)} of ${WEEK_MIN} active minutes this week.</p></div></div>
+ <div class="xp"><div class="bar"><i style="width:${L.into/5}%"></i></div><small>${L.into} of 500 XP to level ${L.n+1}</small></div>
+ <form id="sayf" class="say"><label class="sr" for="say-t">Say something to Kakis. Press Enter to post.</label><input id="say-t" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="Say something to Kakis!" value="${esc(UI.say||'')}">${sayOf(m)?'<button type="button" class="sec" data-act="unsay">Clear</button>':''}</form>
+ <div class="goal"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="22" cy="22" r="18" fill="none" stroke="${m.treat?'#ffd23f':'#ff7a59'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${q*C2} ${C2}" transform="rotate(-90 22 22)"/></svg>
+  <div><b class="px big">${m.steps.toLocaleString()}</b> of ${m.stepGoal.toLocaleString()} steps today<small>${m.treat?'Daily goal done. +10 Bricks banked.':'Reach it for +10 Bricks and keep your streak.'}</small></div></div>
+ <div class="stats">
+  <div><b>${BK} ${m.bricks}</b><small>Bricks to spend</small></div>
+  <div><b>${m.dayStreak} days</b><small>Daily streak${m.shields?`, ${m.shields} shield${m.shields>1?'s':''}`:''}</small></div>
+  <div><b>${m.weekStreak} weeks</b><small>Weekly streak, +${Math.min(m.weekStreak*5,25)}% Bricks</small></div>
+  <div><b>${dots(m.sessions,m.goal)}</b><small>${m.sessions} of ${m.goal} sessions this week</small></div>
+ </div>
+ <div class="btns"><button data-act="tab" data-tab="log">Log a workout</button><button class="sec" data-act="tab" data-tab="ms">Log a milestone</button></div>`;
+}
+
+/* ---------- scoring ---------- */
+function score(sport,min,hr,int){const L=[],m=S.me;
+ if(sport==='Recovery'){if(m.recovery)return{t:0,L:[['Recovery day already used this week',0]]};const t=Math.min(20,Math.max(0,CAP-m.today));return{t,L:[['Recovery day, Smoothie bar perk',20]]}}
+ if(!(min>=15))return{t:0,L:[['Under 15 minutes still counts toward your mood, but earns no Bricks',0]]};
+ let i=int,how='';
+ if(hr>0){const q=hr/MAXHR;i=q<.6?'light':q<.77?'moderate':'vigorous';how=`, from ${hr} bpm`}else if(i==='auto'){i=SPORT_INT[sport];how=`, usual for ${sport.toLowerCase()}`}
+ const f=FACT[i],e=Math.round(min*f),sub=10+e;let t=sub;
+ L.push(['Session base',10],[`${min} min × ${f} (${i}${how})`,e]);
+ const st=Math.min(m.weekStreak*5,25);if(st){const v=Math.round(sub*st/100);L.push([`Weekly streak +${st}%`,v]);t+=v}
+ if(sport==='Strength'&&has('rack')){const v=Math.round(sub*.05);L.push(['Weights rack +5%',v]);t+=v}
+ if(sport==='Yoga'&&has('mats')){const v=Math.round(sub*.05);L.push(['Yoga corner +5%',v]);t+=v}
+ if(sport==='Strength'&&has('climb')){const v=Math.round(sub*.1);L.push(['Climbing wall +10%',v]);t+=v}
+ if(sport==='Swim'&&has('pool')){const v=Math.round(sub*.05);L.push(['Infinity pool +5%',v]);t+=v}
+ if(sport==='Run'&&has('tread')){const v=Math.round(sub*.05);L.push(['Treadmill +5%',v]);t+=v}
+ if(has('tub')&&S.dow>=5){const v=Math.round(sub*.1);L.push(['Hot tub weekend +10%',v]);t+=v}
+ if(S.dow===4){const v=Math.round(sub*.1);L.push(["Kaki's Terrace happy hour +10%",v]);t+=v}
+ const room=Math.max(0,CAP-m.today);if(t>room){L.push([`Daily cap of ${CAP}`,room-t]);t=room}
+ return{t,L};
+}
+function checkGoal(){const m=S.me;if(!m.treat&&m.steps>=m.stepGoal){m.treat=true;m.dayStreak++;earn(10);toast(`Daily goal reached! +10 ${BK} · ${m.dayStreak}-day streak`)}}
+function addCh(km){const b=S.ch.p;S.ch.p=Math.round((S.ch.p+km)*10)/10;if(b<S.ch.g&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone=S.ch.week;earn(50);feed('me','and the crew finished the weekly challenge: +50 Bricks each',50);toast(`Challenge complete! +50 ${BK} each`)}}
+function longPB(km,src){if(S.pbs.long==null){if(km>0)S.pbs.long=km;return}if(!(km>S.pbs.long))return;const imp=(km-S.pbs.long)/S.pbs.long*100,pts=Math.min(300,Math.round(100+20*imp));const t=tierOf(imp);S.pbs.long=km;earn(pts);award(S.me,`Longest run ${km} km`,t);feed('me',`won a ${TIERS[t].n} medal: longest run ${km} km${src!=='Manual'?' (from '+src+')':''}`,pts);setTimeout(()=>toast(`${medalIcon(t)} ${TIERS[t].n} medal for a ${km} km longest run! +${pts} ${BK}`),400)}
+function topEval(){if(UI.sport!=='Strength'||!UI.lift)return null;const w=+UI.tw,n=+UI.tr;if(!(w>0&&n>0))return null;return mk('lift:'+UI.lift,e1rm(w,n),`${UI.lift} ${w} kg × ${n}`,`Estimated 1-rep max ${e1rm(w,n)} kg`,false)}
+function logWorkout(...a){const r=logWorkout0(...a);if(a[0]!=='Recovery')answerKnocks();return r}
+function logWorkout0(sport,min,hr,int,src,km,kcal,ex){const m=S.me,sc=score(sport,min,hr,int);ex=ex||{};km=km>0?Math.round(km*100)/100:0;let kc=0;
+ if(sport==='Recovery'){if(m.recovery){toast('Recovery day is already used this week');return}m.recovery=true;feed('me','took a recovery day (Smoothie bar perk)',sc.t)}
+ else{const ws=m.sessions;m.mins[6]+=min;if(min>=15)m.sessions++;
+  kc=kcal>0?Math.round(kcal):estKcal(sport,min,int,hr,km);m.cal[6]+=kc;m.kcalAll=(m.kcalAll||0)+kc;
+  const what=km&&DIST[sport]?`${km} km ${sport.toLowerCase()} in ${min} min`:`${min}-minute ${ex.focus&&GYM[sport]?ex.focus.toLowerCase()+' ':''}${sport.toLowerCase()}`;
+  feed('me',`${src==='Manual'?'logged':'synced'} a ${what}${src!=='Manual'?' from '+src:''} · ${kc} kcal`,sc.t);
+  if(sport==='Run'||sport==='Walk'){const k=km||Math.round(min/(sport==='Run'?6:12)*10)/10;addCh(k);m.steps+=Math.round(k*1300)}
+  if(sport==='Run'&&km)longPB(km,src);
+  if(ws<m.goal&&m.sessions>=m.goal)setTimeout(()=>toast('Weekly goal hit! Your weekly streak is safe.'),300)}
+ earn(sc.t);m.today+=sc.t;
+ m.log.unshift({sport:sport==='Recovery'?'Recovery day':sport,min:sport==='Recovery'?0:min,pts:sc.t,src,day:S.dayNum,kcal:kc,km:DIST[sport]?km:0,focus:GYM[sport]?ex.focus:'',top:ex.top||''});m.log=m.log.slice(0,6);
+ toast(`+${sc.t} ${BK} for your ${sport==='Recovery'?'recovery day':sport.toLowerCase()}${kc?` · ${kc} kcal`:''}`);
+ if(ex.pr){const x=ex.pr,c={id:Date.now(),label:x.label,key:x.key,val:x.val,pts:x.pts,day:S.dayNum,tier:tierOf(x.imp)};S.claims.unshift(c);applyClaim(c)}
+ checkGoal();commit();
+}
+function strava(){const run=Math.random()<.7,sport=run?'Run':'Ride';
+ const km=run?rnd(50,150)/10:rnd(20,45),pace=run?rnd(310,380):rnd(120,150),min=Math.round(km*pace/60),hr=rnd(138,166);
+ toast(`Strava webhook: new ${sport.toLowerCase()}, ${km} km in ${min} min, avg ${hr} bpm, calories from your watch`);
+ logWorkout(sport,min,hr,'auto','Strava',km,Math.round(estKcal(sport,min,'auto',hr,km)*(.9+Math.random()*.2)));
+}
+function shortcut(){const n=rnd(1800,3600);S.me.steps+=n;toast(`iOS Shortcut sent ${n.toLocaleString()} steps from Apple Health`);checkGoal();commit()}
+
+/* ---------- milestones ---------- */
+function mk(key,v,label,detail,lower){const prev=S.pbs[key],imp=prev?(lower?(prev-v)/prev:(v-prev)/prev)*100:null,better=prev==null||imp>0;
+ return{key,val:v,label,detail,prev,imp,better,pts:prev==null?100:better?Math.min(300,Math.round(100+20*imp)):0}}
+function msEval(){const k=UI.mk==='run'?'run':'lift';
+ if(k==='lift'){const w=+UI.w,n=+UI.reps;if(!(w>0&&n>0))return null;const v=Math.round((n<=1?w:w*(1+n/30))*10)/10;return mk('lift:'+UI.ex,v,`${UI.ex} ${w} kg × ${n}`,`Estimated 1-rep max ${v} kg`,false)}
+ const km=Math.round((UI.rd==='other'?+UI.rkm:+UI.rd)*100)/100,sec=parseT(UI.t);if(!(km>0)||!sec)return null;
+ const pace=sec/km;if(pace<150)return{err:'That pace is faster than a world record. Check the distance and time.'};
+ const e=mk('run:'+km,sec,`${distName(km)} in ${hms(sec)}`,`${distName(km)} in ${hms(sec)}, ${hms(pace)} per km`,true);e.km=km;return e;
+}
+function mPrev(){const el=$('#m-prev');if(!el)return;const e=msEval(),b=$('#m-go');
+ if(!e){el.innerHTML=`<div><span>${UI.mk==='run'?'Add a distance and a time like 24:30 or 1:52:10':'Fill in the details to see your points'}</span></div>`;b.disabled=true;return}
+ if(e.err){el.innerHTML=`<div><span>${e.err}</span></div>`;b.disabled=true;return}
+ b.disabled=!e.better;const T=TIERS[tierOf(e.imp,e.badge)],md=`<div><span>Medal for your room</span><b>${medalIcon(tierOf(e.imp,e.badge))} ${T.n}</b></div>`;
+ if(!e.key)el.innerHTML=`<div><span>One-off badges earn a fixed amount</span></div>${md}<div class="tot"><span>You earn</span><b>${BK} 100 Bricks</b></div>`;
+ else if(e.prev==null)el.innerHTML=`<div><span>${e.detail}. Your first record for this</span></div>${md}<div class="tot"><span>You earn</span><b>${BK} 100 Bricks</b></div>`;
+ else if(e.better)el.innerHTML=`<div><span>${e.detail}</span></div><div><span>Previous best ${fmt(e.key,e.prev)}</span><b>+${e.imp.toFixed(1)}%</b></div><div><span>100 + 20 × ${e.imp.toFixed(1)}%${e.pts===300?', capped':''}</span><b>${e.pts}</b></div>${md}<div class="tot"><span>You earn</span><b>${BK} ${e.pts} Bricks</b></div>`;
+ else el.innerHTML=`<div><span>${e.detail}. Not a PR yet: your best is ${fmt(e.key,e.prev)}. Keep at it!</span></div>`;
+}
+function award(p,label,t){p.medals=p.medals||[];p.medals.push({l:label,t,d:S.dayNum})}
+function applyClaim(c){c.st='ok';c.day=c.day??S.dayNum;const t=c.tier||'bronze';
+ if(c.key)S.pbs[c.key]=c.val;earn(c.pts);award(S.me,c.label,t);feed('me',`won a ${TIERS[t].n} medal: ${c.label}`,c.pts);
+ toast(`${medalIcon(t)} ${TIERS[t].n} medal for ${esc(c.label)}! +${c.pts} ${BK}. It's hanging in your room.`)}
+
+/* ---------- panels ---------- */
+const TABS=[['cat','Shop'],['wear','Wardrobe'],['kakis','Kakis'],['stats','My stats']];
+function renderTabs(){
+ $('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="${UI.tab===k?'on':''}" data-act="tab" data-tab="${k}" aria-pressed="${UI.tab===k}">${t}</button>`).join('')}
+function recentList(){return S.me.log.length?`<ul class="list">${S.me.log.map(l=>`<li><div><b>${l.sport}${l.focus?`, ${esc(l.focus).toLowerCase()}`:''}</b>${l.min?` · ${l.min} min`:''}${l.km?` · ${l.km} km`:''}<small>${l.src} · ${ago(l.day)}${l.kcal?` · ${l.kcal} kcal`:''}${l.top?` · top set ${esc(l.top)}`:''}</small></div><span class="cost">+${l.pts} ${BK}</span></li>`).join('')}</ul>`:'<p class="empty">Nothing logged yet.</p>'}
+function pLog(){const sm=has('smoothie'),io=[['auto','Usual for this activity'],['light','Light'],['moderate','Moderate'],['vigorous','Vigorous']],sp=UI.sport,rec=sp==='Recovery';
+ const dist=DIST[sp]?`<div class="two"><div><label for="w-min">Minutes</label><input id="w-min" type="number" inputmode="numeric" min="0" max="600" value="${esc(UI.min)}"></div>
+  <div><label for="w-km">Distance in km</label><input id="w-km" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${sp==='Swim'?'e.g. 1.5':'e.g. 5'}" value="${esc(UI.dkm)}"></div></div>`:'';
+ const gym=GYM[sp]?`<div class="two"><div><label for="w-min">Minutes</label><input id="w-min" type="number" inputmode="numeric" min="0" max="600" value="${esc(UI.min)}"></div>
+  <div><label for="w-focus">Focus</label><select id="w-focus">${FOCUS.map(f=>`<option ${UI.focus===f?'selected':''}>${f}</option>`).join('')}</select></div></div>
+  ${sp==='Strength'?`<div class="three"><div><label for="w-lift">Top set (optional)</label><select id="w-lift"><option value="">None</option>${LIFTS.map(l=>`<option ${UI.lift===l?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div><label for="w-tw">Kg</label><input id="w-tw" type="number" inputmode="decimal" min="0" value="${esc(UI.tw)}"></div><div><label for="w-tr">Reps</label><input id="w-tr" type="number" inputmode="numeric" min="1" value="${esc(UI.tr)}"></div></div>
+  <p class="hint">Beat your best on a big lift and the medal goes straight on your rack.</p>`:''}`:'';
+ const other=!DIST[sp]&&!GYM[sp]&&!rec?`<label for="w-min">Minutes</label><input id="w-min" type="number" inputmode="numeric" min="0" max="600" value="${esc(UI.min)}">`:'';
+ return `<div class="cols"><form id="wf" class="card"><h3>Log a workout</h3>
+  <label for="w-sport">Activity</label><select id="w-sport">${GROUPS.map(([g,L])=>`<optgroup label="${g}">${L.map(s=>`<option ${sp===s?'selected':''}>${s}</option>`).join('')}</optgroup>`).join('')}${sm?`<option value="Recovery" ${rec?'selected':''}>Recovery day (Smoothie bar perk)</option>`:''}</select>
+  ${dist}${gym}${other}
+  ${rec?'':`<div class="two"><div><label for="w-hr">Average heart rate</label><input id="w-hr" type="number" inputmode="numeric" min="60" max="220" placeholder="Optional" value="${esc(UI.hr)}"></div>
+  <div><label for="w-kcal">Calories burnt</label><input id="w-kcal" type="number" inputmode="numeric" min="0" max="5000" value="${esc(UI.kcal)}"></div></div>
+  <p class="hint">Copy calories from your watch, or leave it blank for an estimate.</p>
+  <label for="w-int">Intensity</label><select id="w-int">${io.map(([v,t])=>`<option value="${v}" ${UI.int===v?'selected':''}>${t}</option>`).join('')}</select>`}
+  <div id="w-prev" class="prev" aria-live="polite"></div>
+  <button type="submit">Log workout</button></form>
+ <div class="card"><h3>Today's steps</h3><form id="stf" class="say"><label class="sr" for="st-n">Steps so far today</label><input id="st-n" type="number" inputmode="numeric" min="0" max="100000" placeholder="${S.me.steps?S.me.steps.toLocaleString()+' so far':'Steps from your phone or watch'}"><button type="submit">Save</button></form>
+  <p class="hint">Copy today's total from Apple Health, Google Fit or your watch. Automatic device sync is planned for a later update.</p>
+  <h3>Your recent workouts</h3>${recentList()}</div></div>`}
+function wPrev(){const el=$('#w-prev');if(!el)return;const sp=UI.sport,s=score(sp,+UI.min,+UI.hr||0,UI.int);let info='';
+ if(sp!=='Recovery'){const est=estKcal(sp,+UI.min,UI.int,+UI.hr||0,DIST[sp]?+UI.dkm:0),k=$('#w-kcal');if(k)k.placeholder=est?`About ${est}`:'Optional';
+  if(DIST[sp]&&+UI.dkm>0)info+=`<div><span>Pace</span><b>${paceOf(sp,+UI.dkm,+UI.min)||'Add minutes'}</b></div>`;
+  if(sp==='Run'&&+UI.dkm>S.pbs.long)info+=`<div><span>Longer than your best of ${S.pbs.long} km</span><b>New medal</b></div>`;
+  const kc=+UI.kcal>0?Math.round(+UI.kcal):est;if(kc)info+=`<div><span>Calories ${+UI.kcal>0?'you entered':'estimated'}</span><b>${kc} kcal</b></div>`;
+  const t=topEval();if(t)info+=t.better?`<div><span>${t.detail}${t.prev!=null?`, up ${t.imp.toFixed(1)}% on ${t.prev} kg`:''}</span><b>${medalIcon(tierOf(t.imp))} +${t.pts}</b></div>`:`<div><span>${t.detail}. Your best is ${t.prev} kg</span><b>No PR</b></div>`;
+  if(info)info+=`<div class="tot" style="font-weight:400;margin-bottom:8px"><span></span></div>`}
+ el.innerHTML=info+s.L.map(([t,v])=>`<div><span>${t}</span><b>${v>0?'+'+v:v<0?v:''}</b></div>`).join('')+`<div class="tot"><span>You earn</span><b>${BK} ${s.t} Bricks and ${s.t} XP</b></div>`;
+ const wi=$('#w-int');if(wi)wi.disabled=+UI.hr>0}
+function medalList(p,n){const M=[...(p.medals||[])].reverse().slice(0,n||99);return M.length?`<ul class="medals">${M.map(m=>`<li>${medalIcon(m.t)}<div><b>${esc(m.l)}</b><small>${TIERS[m.t].n} · ${ago(m.d)}</small></div></li>`).join('')}</ul>`:'<p class="empty">No medals yet. Log a personal best to win one.</p>'}
+function claimList(){return S.claims.length?`<ul class="list">${S.claims.slice(0,6).map(c=>`<li><div><b>${esc(c.label)}</b><small>${ago(c.day??S.dayNum)}</small></div><span class="cost">+${c.pts} ${BK}</span></li>`).join('')}</ul>`:'<p class="empty">Nothing logged yet. Go lift something heavy!</p>'}
+const pbList=()=>Object.entries(S.pbs).map(([k,v])=>`<li><span>${pbName(k)}</span><b>${fmt(k,v)}</b></li>`).join('');
+function pMs(){const k=UI.mk,F={
+  lift:`<div class="two"><div><label for="m-ex">Lift</label><select id="m-ex">${LIFTS.map(l=>`<option ${UI.ex===l?'selected':''}>${l}</option>`).join('')}</select></div><div class="two"><div><label for="m-w">Kg</label><input id="m-w" type="number" inputmode="decimal" value="${esc(UI.w)}"></div><div><label for="m-r">Reps</label><input id="m-r" type="number" inputmode="numeric" value="${esc(UI.reps)}"></div></div></div>`,
+  run:`<div class="two"><div><label for="m-rd">Distance</label><select id="m-rd">${RDIST.map(([v,t])=>`<option value="${v}" ${(UI.rd||'5')===v?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div><label for="m-t">Time</label><input id="m-t" inputmode="numeric" placeholder="mm:ss or h:mm:ss" value="${esc(UI.t)}"></div></div>
+  ${UI.rd==='other'?`<label for="m-rkm">Distance in km</label><input id="m-rkm" type="number" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 15" value="${esc(UI.rkm||'')}">`:''}`};
+ const k2=k==='run'?'run':'lift';
+ return `<div class="cols"><form id="mf" class="card"><h3>Log a milestone</h3>
+  <label for="m-kind">Type</label><select id="m-kind">${[['lift','Strength PB'],['run','Run PB']].map(([v,t])=>`<option value="${v}" ${k2===v?'selected':''}>${t}</option>`).join('')}</select>
+  ${F[k2]}
+  <div id="m-prev" class="prev" aria-live="polite"></div>
+  <button id="m-go" type="submit">Log milestone</button><p class="small">Honour system: no approvals, the crew trusts you.</p></form>
+ <div class="card"><h3>Your medal case <span class="num">${(S.me.medals||[]).length}</span></h3><p class="small">Every personal best wins a medal that hangs on the rack in your room. Gold for 10%+ better, silver for 4%+, bronze for the rest or a first record.</p>${medalList(S.me,8)}<h3>Personal bests</h3><ul class="pbs">${pbList()}</ul></div></div>`}
+function preview(c){if(c.id==='climb')return SPR.climbI(7,8);if(c.id==='zip')return r(3,2,2,28,'#6b4a2e')+r(1,2,6,2,'#5a3a22')+'<line x1="4" y1="4" x2="34" y2="24" stroke="#2b1d16" stroke-width=".8"/>'+r(33,23,2,8,'#6b4a2e')+r(17,12,4,2,'#ff7a59')+r(18,14,1,4,'#2b1d16')+r(17,18,4,4,'#f1c27d')+r(16,22,6,5,'#2f7dd1')+r(17,27,1,3,'#3a3a5a')+r(20,27,1,3,'#3a3a5a');return c.slot==='wall'?SPR[c.id](Math.round((36-c.w)/2),8):SPR[c.id](Math.round((36-c.w)/2),31)}
+function entries(){
+ const e=CAT.map(c=>({id:c.id,name:c.name,cost:c.cost,c,cat:c.kind==='decor'?(c.slot==='wall'?'wall':'furniture'):c.kind==='amenity'?'amenity':'group',desc:c.perk||(c.slot==='wall'?'Wall decoration for your room or the living room':'Furniture for your room or the living room')}));
+ Object.entries(HATS).forEach(([k,h])=>{if(k!=='none')e.push({id:'hat:'+k,hat:k,name:h.name,cost:h.cost,cat:'outfit',desc:'A hat for your housemate'})});
+ return e;
+}
+function cList(){const q=UI.cq.trim().toLowerCase();
+ return entries().filter(x=>(UI.cc==='all'||x.cat===UI.cc)&&(!q||(x.name+' '+x.desc).toLowerCase().includes(q))&&(!UI.aff||x.cost<=S.me.bricks)).sort((a,b)=>UI.sort==='high'?b.cost-a.cost:a.cost-b.cost)}
+const ticket=t=>r(4,6,28,18,'#ffd23f')+'<circle class="notch" cx="4" cy="15" r="3"/><circle class="notch" cx="32" cy="15" r="3"/>'+r(11,8,1,14,'#c99a00')+`<text x="22" y="17.5" class="tk">${t}</text>`;
+function cCard(x){const m=S.me,short=x.cost-m.bricks,wish=m.wish===x.id;let pv,btn='',note='',bar='';
+ const save=()=>`<button disabled>Need ${short} more Bricks</button>`;
+ if(x.c){const c=x.c;pv=`<svg viewBox="-2 -2 40 34" class="spr" aria-hidden="true">${preview(c)}</svg>`;
+  if(c.kind==='project'){const P=S.projs[c.id],left=c.cost-P.f;
+   bar=`<div class="bar"><i style="width:${Math.min(100,P.f/c.cost*100)}%"></i></div><small>${P.f.toLocaleString()} of ${c.cost.toLocaleString()} funded by ${Object.keys(P.by).length} people · goes ${c.slot==='zip'?'from the top of the terrace down to the garden':c.slot==='side'?'outside, beside the house':'in '+roomLabel(c.room)}</small>`;
+   if(c.id==='climb'){const it=S.items.find(i=>i.id==='climb');bar+=`<small>${it?`Built on the ${it.slot==='side-l'?'left':'right'} outside wall.`:P.f>=c.cost?'Funded! Choose a side of the house for it.':'Once it\'s funded, tap either side of the house to put it up.'}</small>`}
+   const cw=c.id==='climb'&&S.items.find(i=>i.id==='climb');
+   btn=left<=0&&c.slot==='side'?(cw?`<button class="sec" data-act="projmove" data-id="${c.id}">Move it to the other side</button>`:`<button data-act="projplace" data-id="${c.id}">Choose where it goes</button>`):left<=0?'<button disabled>Built by the crew</button>':c.lvl2&&level()<2?'<button disabled>Opens at house level 2</button>':m.bricks<1?'<button disabled>Earn some Bricks to chip in</button>':`<div class="two"><button data-act="chip" data-id="${c.id}" data-n="50">Chip in 50</button><button class="sec" data-act="chip" data-id="${c.id}" data-n="${left}">Fund the rest (${left})</button></div>`;
+  }else{
+   if(c.kind==='amenity'&&built(c.id)){const it=S.items.find(i=>i.id===c.id);btn=`<button disabled>${it.ready>S.dayNum?'Under construction':'Built in '+roomLabel(SL[it.slot].room)}</button>`}
+   else if(c.room==='roof'&&c.kind==='amenity'&&level()<2)btn=`<button disabled>Opens at house level 2</button>`;
+   else if(!validSlots(c.id).length)btn='<button disabled>No free spot</button>';
+   else if(short>0)btn=save();
+   else btn=`<button data-act="buy" data-id="${c.id}">${c.build?`Build it (${c.build} day${c.build>1?'s':''})`:'Buy and place'}</button>`;
+   if(c.kind==='amenity'&&!note)note=`Takes ${c.build} day${c.build>1?'s':''} to build · goes in ${roomLabel(c.room)}`;
+  }
+ }else if(x.hat){pv=`<svg viewBox="-12 -24 33 25" class="spr" aria-hidden="true">${avatarSVG({...m,hat:x.hat},'normal')}</svg>`;
+  const own=m.hats.includes(x.hat);
+  btn=m.hat===x.hat?'<button disabled>Wearing</button>':own?`<button class="sec" data-act="hat" data-id="${x.hat}">Wear it</button>`:short>0?save():`<button data-act="hat" data-id="${x.hat}">Buy and wear</button>`;
+ }else{const p=x.perk;pv=`<svg viewBox="0 0 36 30" class="spr" aria-hidden="true">${ticket(p.game?'x1':'IOU')}</svg>`;
+  btn=short>0?save():`<button data-act="perk" data-id="${p.id}">Redeem</button>`;
+  if(!note)note=p.game?'Used automatically when you need it':'Honour system: the crew makes it happen';
+ }
+ const giftable=(x.c&&x.c.kind==='decor')||x.hat,F=AF();let gift='';
+ if(giftable&&F.length){if(UI.gift===x.id){const opts=F.map(f=>{const has=x.hat?(f.hat===x.hat||(f.hats||[]).includes(x.hat)):!validSlots(x.c.id,f.id).some(sl=>sl.room===f.room);return `<option value="${f.id}" ${has?'disabled':''}>${esc(f.name)}${has?(x.hat?' (has it)':' (room full)'):''}</option>`}).join('');
+   gift=`<div class="giftf"><label class="vh" for="g-to">Gift to</label><select id="g-to">${opts}</select><button data-act="sendgift" data-id="${x.id}" ${short>0?'disabled':''}>Send gift</button><button class="sec" data-act="giftcancel">Cancel</button></div>`}
+  else gift=`<button class="sec gift" data-act="giftopen" data-id="${x.id}" ${short>0?'disabled':''}>Gift to a friend</button>`}
+ return `<div class="item card"><span class="tag">${CATS.find(c=>c[0]===x.cat)[1]}</span>${pv}<div><b>${x.name}</b><span class="cost">${BK} ${x.cost}</span></div><p>${x.desc}</p>${bar}${note?`<small>${note}</small>`:''}${btn}${gift}</div>`;
+}
+function cGrid(){const l=cList();return l.length?`<div class="grid">${l.map(cCard).join('')}</div>`:'<p class="empty">Nothing matches. Try another search or category.</p>'}
+const mine=it=>it.by==='You'&&C[it.id]&&C[it.id].kind!=='project'&&!(it.ready>S.dayNum);
+function myItems(){const L=S.items.map((it,i)=>[it,i]).filter(([it])=>mine(it)),st=S.me.store||[];
+ const li=L.map(([it,i])=>`<li><div><b>${esc(C[it.id].name)}</b><small>${roomLabel(SL[it.slot].room).replace(/^the /,'').replace(/^./,c=>c.toUpperCase())}${it.gift?' · gift from '+esc(it.gift):''}</small></div><div class="acts"><button class="sec" data-act="move" data-i="${i}">Move</button><button class="sec" data-act="store" data-i="${i}">Remove</button></div></li>`).join('');
+ const sl=st.map(id=>`<li><div><b>${esc(C[id].name)}</b><small>In storage</small></div><div class="acts"><button data-act="unstore" data-id="${id}">Place</button></div></li>`).join('');
+ return L.length||st.length?`<ul class="list">${li}${sl}</ul>`:'<p class="empty">Nothing placed yet. Things you buy show up here.</p>'}
+function redList(){const R=S.me.red||[];return R.length?`<ul class="list">${R.slice(0,8).map((x,i)=>`<li><div><b>${esc(x.name)}</b><small>${x.kind} · ${ago(x.day)}${x.real?(x.used?' · done':' · not used yet'):''}</small></div><div class="acts"><span class="cost">−${x.cost} ${BK}</span>${x.real&&!x.used?`<button class="sec" data-act="used" data-i="${i}">Mark as done</button>`:''}</div></li>`).join('')}</ul>`:'<p class="empty">Nothing redeemed yet.</p>'}
+function pCat(){const m=S.me;
+ return `<div class="cbar"><div class="wallet">${BK} <b>${m.bricks}</b> Bricks to spend</div>
+ <div class="cf"><label for="c-q" class="vh">Search the shop</label><input id="c-q" type="search" placeholder="Search sofa, sauna, coffee…" value="${esc(UI.cq)}">
+ <select id="c-sort" aria-label="Sort by price"><option value="low" ${UI.sort==='low'?'selected':''}>Price: low to high</option><option value="high" ${UI.sort==='high'?'selected':''}>Price: high to low</option></select>
+ <label class="ck"><input id="c-aff" type="checkbox" ${UI.aff?'checked':''}> Only what I can afford</label></div></div>
+ <div class="seg scroll">${CATS.map(([v,t])=>`<button class="${UI.cc===v?'on':''}" data-act="cc" data-v="${v}" aria-pressed="${UI.cc===v}">${t}</button>`).join('')}</div>
+ <div id="cgrid">${cGrid()}</div>
+ <div class="cols" style="margin-top:16px"><div class="card" id="myitems"><h3>Your items</h3><p class="hint">Remove puts an item in storage (no refund, nothing lost). Place it again any time for free.</p>${myItems()}</div><div class="card"><h3>Your redemptions</h3>${redList()}</div>
+ <div class="card"><h3>How the shop works</h3><ul class="how">
+  <li><b>Buy:</b> decorations and outfits show up straight away.</li>
+  <li><b>Build:</b> amenities take a day or two of construction, then their perk switches on.</li>
+  <li><b>Group builds:</b> anyone chips in, and the crew builds it once it's fully funded.</li>
+  <li><b>Remove or move:</b> use Your items. Removed things go to storage and can be placed again for free.</li>
+</ul></div></div>`;
+}
+function pWear(){const m=S.me;
+ return `<div class="cols"><div class="card wear"><svg viewBox="-4 -23 17 24" class="mini xl" aria-hidden="true">${avatarSVG(m,'glow')}</svg><p class="small">Change your outfit any time using what you own.</p></div>
+ <div class="card"><h3>Your hats</h3><div class="grid sm">${Object.entries(HATS).filter(([k])=>k==='none'||m.hats.includes(k)).map(([k,h])=>{const on=m.hat===k;return `<button class="opt ${on?'on':''}" data-act="hat" data-id="${k}" aria-pressed="${on}"><svg viewBox="-4 -23 17 24" aria-hidden="true">${avatarSVG({...m,hat:k},'normal')}</svg><span>${h.name}</span><small>${on?'Wearing':'Tap to wear'}</small></button>`}).join('')}</div>
+ <p class="small">${m.hats.filter(k=>k!=='none').length?'':'You don\'t own any hats yet. '}Get more hats in the <button class="link" data-act="tab" data-tab="cat">Shop</button> under Outfits, or as a gift from a Kaki.</p>
+ <h3>Shirt colour</h3><div class="sw">${SHIRTS.map(c=>`<button class="dot ${m.shirt===c?'on':''}" style="background:${c}" data-act="shirt" data-c="${c}" aria-label="Shirt colour ${c}" aria-pressed="${m.shirt===c}"></button>`).join('')}</div><p class="small">Shirt colours are free.</p></div></div>`}
+function fCard(f){const md=mood(f),tot=sum(f.mins);
+ return `<div class="card fr" id="fr-${f.id}"><div class="mehead"><svg viewBox="-4 -23 17 24" class="mini" aria-hidden="true">${avatarSVG(f,md==='bed'?'sleepy':md)}</svg><div><b>${f.name}</b><small>${f.device||''}</small><p class="mood">${MOODS[md]} · <span data-where="${f.id}">In ${where(f)}</span></p></div></div>
+ <div class="hrow"><span>This week</span><div class="bar"><i style="width:${Math.min(100,tot/WEEK_MIN*100)}%"></i></div><b>${tot} min</b></div>
+ <p class="small">Sessions ${dots(f.sessions,f.goal)} ${f.sessions} of ${f.goal}</p>
+ <p class="small mi">${(f.medals||[]).slice(-10).map(m=>medalIcon(m.t)).join('')} ${(f.medals||[]).length} medals</p>
+ <button ${f.knocked?'disabled':''} class="${md==='bed'||md==='sleepy'?'':'sec'}" data-act="knock" data-id="${f.id}">${f.knocked?'Knocked today':'Knock on the door'}</button></div>`}
+function feedList(){return S.feed.slice(0,20).map((f,i)=>`<li><span><b>${nm(f.who)}</b> ${esc(f.t)}${f.p?` <span class="cost">+${f.p} ${BK}</span>`:''}<small>${ago(f.d)}</small></span>${f.who!=='me'?`<button class="sec" data-act="kudos" data-i="${i}" ${f.k||!f.fid||S.me.kudos>=5?'disabled':''}>${f.k?'Kudos sent':'Give kudos (+2)'}</button>`:''}</li>`).join('')}
+function pCrew(){const P=players(),hit=P.filter(p=>p.sessions>=p.goal).length;
+ return `<div class="card coop"><div><h3>Co-op bonus: ${hit} of ${P.length} have hit their weekly goal</h3><p>If everyone gets there by Sunday, all ${P.length} of you get +100 Bricks.</p></div><div class="pips">${P.map(p=>`<span class="pip ${p.sessions>=p.goal?'on':''}" title="${p.name}">${p.name[0]}</span>`).join('')}</div></div>
+ <div class="card ch"><h3>${S.ch.t}</h3><div class="bar big"><i style="width:${Math.min(100,S.ch.p/S.ch.g*100)}%"></i></div><p class="px">${S.ch.p.toFixed(1)} of ${S.ch.g} km · reward +50 Bricks each</p></div>
+ <div class="grid">${AF().map(fCard).join('')}</div>${S.friends.some(f=>!f.room)?`<p class="small">Not moved in yet: ${S.friends.filter(f=>!f.room).map(f=>f.name).join(', ')}</p>`:''}
+ <div class="card" style="margin-top:14px"><h3>Kakis feed</h3><ul class="feed">${feedList()}</ul></div>`}
+function pKakis(){return pCrew()+`<h2 class="sech">Calories dashboard</h2>`+pKcal()}
+function pKcal(){const dl=i=>i===6?'Today':DAYS[(S.dow-6+i+70)%7];
+ const P=players().map(p=>({p,t:sum(p.cal),d:p.cal[6]})).sort((a,b)=>b.t-a.t),mx=Math.max(1,...P.map(x=>x.t)),cm=Math.max(1,...P.flatMap(x=>x.p.cal));
+ const tot=sum(P.map(x=>x.t)),today=sum(P.map(x=>x.d)),ri=P.findIndex(x=>x.p.id==='me'),me=P[ri],top=P[0],n=v=>v.toLocaleString('en-GB');
+ const tile=(l,v,s)=>`<div class="tile"><small>${l}</small><b>${v}</b><small>${s}</small></div>`;
+ const mine=S.me.log.filter(l=>l.kcal);
+ return `<div class="tiles">${tile('Crew, last 7 days',n(tot),`kcal · about ${n(Math.round(tot/7))} a day`)}${tile('Crew today',n(today),`kcal · ${P.filter(x=>x.d>0).length} of ${P.length} have trained`)}
+  ${me?tile('You, last 7 days',n(me.t),`kcal · ${ri+1}${['st','nd','rd'][ri]||'th'} of ${P.length}`):''}${tile('Top burner',esc(dn(top.p)),`${n(top.t)} kcal in 7 days`)}</div>
+ <div class="cols"><div class="card"><h3>Calories burnt, last 7 days</h3>${P.map(x=>`<div class="hrow${x.p.id==='me'?' me':''}" title="${esc(dn(x.p))}: ${n(x.t)} kcal over 7 days, ${n(Math.round(x.t/7))} a day on average"><span>${esc(dn(x.p))}</span><div class="bar"><i style="width:${x.t/mx*100}%"></i></div><b>${n(x.t)}</b></div>`).join('')}
+  <h3>Since moving in</h3>${[...P].sort((a,b)=>b.p.kcalAll-a.p.kcalAll).map(x=>`<div class="krow"><span>${esc(dn(x.p))}</span><b>${n(x.p.kcalAll||0)} kcal</b></div>`).join('')}</div>
+ <div class="card"><h3>Your workouts</h3>${mine.length?`<ul class="list">${mine.map(l=>`<li><div><b>${l.sport}</b>${l.min?` · ${l.min} min`:''}${l.km?` · ${l.km} km`:''}<small>${l.src} · ${ago(l.day)}</small></div><span class="cost">${n(l.kcal)} kcal</span></li>`).join('')}</ul>`:'<p class="empty">Log a workout to see your calories here.</p>'}
+  <p class="small">Calories are for tracking only and never change Bricks, so a bigger body or a generous watch doesn't earn more. Left blank, they're estimated from the activity, minutes and heart rate for a 70 kg person.</p></div></div>
+ <div class="card" style="margin-top:14px"><h3>Day by day</h3><div class="tw"><table class="heat"><thead><tr><th scope="col">Player</th>${[0,1,2,3,4,5,6].map(i=>`<th scope="col">${dl(i)}</th>`).join('')}<th scope="col" style="text-align:right">Total</th></tr></thead>
+  <tbody>${P.map(x=>`<tr${x.p.id==='me'?' class="me"':''}><td>${esc(dn(x.p))}</td>${x.p.cal.map((v,i)=>{const a=v/cm;return `<td class="${a>.5?'hi':''}" style="--a:${a.toFixed(2)}" title="${esc(dn(x.p))}, ${dl(i)}: ${v?n(v)+' kcal':'rest day'}">${v?n(v):'·'}</td>`}).join('')}<td class="tot">${n(x.t)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small">Darker cells mean more calories burnt that day.</p></div>`}
+function pStats(){const m=S.me,mx=Math.max(60,...m.mins),P=players();
+ const built=P.map(p=>[p.name,sum(S.items.filter(i=>i.by===p.name).map(i=>C[i.id].cost))+projBy(p.name)]).sort((a,b)=>b[1]-a[1]),bm=built[0][1]||1;
+ return `<div class="cols"><div class="card"><h3>Your active minutes, last 7 days</h3>
+  <div class="chart">${m.mins.map((v,i)=>`<div class="col"><span>${v||''}</span><i style="height:${v/mx*100}%"></i><small>${i===6?'Today':DAYS[(S.dow-6+i+70)%7]}</small></div>`).join('')}</div>
+  <p class="small">${sum(m.mins)} of ${WEEK_MIN} minutes over the last 7 days. This rolling total sets your housemate's mood.</p>
+  <h3>Crew, last 7 days</h3>${P.map(p=>{const t=sum(p.mins);return `<div class="hrow"><span>${p.name}</span><div class="bar"><i style="width:${Math.min(100,t/WEEK_MIN*100)}%"></i></div><b>${t}</b></div>`}).join('')}</div>
+ <div class="card"><h3>Who built the house</h3>${built.map(([n,v])=>`<div class="hrow"><span>${n}</span><div class="bar"><i style="width:${v/bm*100}%"></i></div><b>${v}</b></div>`).join('')}
+  <h3>Personal bests</h3><ul class="pbs">${pbList()}</ul>
+  <h3>Medal count</h3>${P.map(p=>{const M=p.medals||[];return `<div class="mrow"><span>${p.name}</span><span class="mi">${['gold','silver','bronze','badge'].map(t=>{const n=M.filter(x=>x.t===t).length;return n?`<span title="${TIERS[t].n}">${medalIcon(t)}${n}</span>`:''}).join('')}</span><b>${M.length}</b></div>`}).join('')}</div></div>`}
+function renderPanel(){const P={log:pLog,ms:pMs,cat:pCat,wear:pWear,kakis:pKakis,crew:pKakis,kcal:pKakis,stats:pStats};$('#panel').innerHTML=P[UI.tab]();if(UI.tab==='log')wPrev();if(UI.tab==='ms')mPrev()}
+function renderAll(){unlimUI();renderOnb();drawHouse();drawClocks();drawHit();drawSlots();renderAvatars();renderPets();renderMe();renderTabs();renderPanel();$('#hl').innerHTML=houseBar();$('#dayc').textContent=`${fmtDay(dateOf(S.dayNum))} · week ${S.week}`}
+
+/* ---------- day cycle ---------- */
+function settle(){const P=players(),m=S.me;
+ if(P.every(p=>p.sessions>=p.goal)){earn(100);feed('me','and the whole crew hit their weekly goals: +100 Bricks each',100);toast(`Co-op bonus! Everyone hit their goal: +100 ${BK}`)}
+ m.weekStreak=m.sessions>=m.goal?m.weekStreak+1:0;P.forEach(p=>p.sessions=0);m.recovery=false;S.week=isoWeek(dateOf(S.dayNum));if(S.week%4===0)m.freezeUsed=false;
+ const c=pick(CHS);S.ch={t:c.t,g:c.g,p:0};toast(`New week! This week's challenge: ${c.t}`)}
+const LINES=['Who’s up for a run?','Leg day. Pray for me','New PB incoming!','Coffee after?','Rest day, no regrets','Rooftop drinks Friday?','That hill though…','5 km before work ✓','Stretch, people!','Who left the weights out?'];
+function nextDay(){const m=S.me,before=level();UI.placing=null;
+ AF().forEach(f=>{f.say=Math.random()<.45?{t:pick(LINES),d:S.dayNum+1}:null});
+ AF().forEach(f=>{
+  if(Math.random()<f.act+(f.knocked?.35:0)){const sp=pick(f.sports),mn=rnd(20,60),kc=estKcal(sp,mn,'auto',0,0);f.mins[6]+=mn;f.cal[6]+=kc;f.kcalAll=(f.kcalAll||0)+kc;f.sessions++;
+   feed(f.id,`${pick(['logged','synced','finished'])} a ${mn}-minute ${sp.toLowerCase()} · ${kc} kcal`,10+Math.round(mn*FACT[SPORT_INT[sp]]));
+   if(sp==='Run'||sp==='Walk')addCh(Math.round(mn/(sp==='Run'?6:12)*10)/10);
+   if(f.knocked){earn(15);feed(f.id,'answered your knock with a workout: +15 Bricks each',15);toast(`Your knock worked: ${f.name} worked out. +15 ${BK}`)}}
+  f.knocked=false;
+  if(Math.random()<.25){const vs=id=>validSlots(id,f.id).filter(x=>!(x.room==='living'&&x.kind==='wall')),o=CAT.filter(c=>c.kind==='decor'&&vs(c.id).length);if(o.length){const c=pick(o),sl=pick(vs(c.id));S.items.push({slot:sl.id,id:c.id,by:f.name});feed(f.id,`added a ${c.name} to ${roomLabel(sl.room)}`)}}
+  const op=Object.entries(S.projs).filter(([k,P])=>P.f<C[k].cost-1);
+  if(op.length&&Math.random()<.35){const [k,P]=pick(op),n=Math.min(rnd(2,6)*10,C[k].cost-P.f-1);P.f+=n;P.by[f.name]=(P.by[f.name]||0)+n;feed(f.id,`chipped in ${n} Bricks to the ${C[k].name}`)}
+ });
+ if(Math.random()<.4&&AF().length){const f=pick(AF()),t=pick(VTPL);award(f,t[0].replace(/ \(.*\)$/,''),t[2]);feed(f.id,`won a ${TIERS[t[2]].n} medal: ${t[0]}`,t[1])}
+ {const w=S.friends.find(f=>!f.room),fr=freeRooms();if(w&&fr.length){joinRoom(w,pick(fr));toast(`${w.name} moved in and claimed ${fr.length===1?'the last free room':'a room'}`)}}
+ if(!m.treat&&m.dayStreak>0){if(m.shields>0){m.shields--;toast('A streak shield saved your daily streak')}else if(has('sauna')&&!m.freezeUsed){m.freezeUsed=true;toast('The Sauna saved your daily streak')}else{m.dayStreak=0;toast('Daily streak reset. No stress, today is a fresh start.')}}
+ players().forEach(p=>{p.mins.shift();p.mins.push(0);p.cal.shift();p.cal.push(0)});
+ m.steps=rnd(300,900);m.treat=false;m.today=0;S.kudos=0;S.dayNum++;S.dow=(S.dow+1)%7;
+ toast(`Good morning! It's ${fmtDay(dateOf(S.dayNum),true)}.`);
+ S.items.filter(i=>i.ready===S.dayNum).forEach(i=>{const c=C[i.id];feed('me',`finished building the ${c.name}`);toast(`The ${c.name} is built! ${c.perk}.`)});
+ if(S.dow===0)settle();
+ const a=level();if(a>before)lvlToast(a);
+ commit();
+}
+
+/* ---------- actions ---------- */
+function redeem(name,cost,kind,real){const m=S.me;m.red=m.red||[];m.red.unshift({name,cost,kind,day:S.dayNum,real:!!real,used:false});m.red=m.red.slice(0,30)}
+function clearWish(id){if(S.me.wish===id)S.me.wish=null}
+function placeItem(slot){const c=C[UI.placing];if(!c)return;
+ if(UI.proj){if(S.items.some(i=>i.id===c.id))S.items=S.items.filter(i=>i.id!==c.id);S.items.push({slot,id:c.id,by:'The crew'});const sd=slot==='side-l'?'left':'right';
+  feed('me',`put up the ${c.name} on the ${sd} side of the house`);toast(`The ${c.name} is up on the ${sd} side! ${c.perk}.`);UI.placing=UI.proj=null;commit();return}
+ if(UI.free){const st=S.me.store,k=st.indexOf(c.id);if(k<0){UI.placing=UI.free=null;drawSlots();return}st.splice(k,1);
+  S.items.push({slot,id:c.id,by:'You',ready:S.dayNum});const rm=roomLabel(SL[slot].room);feed('me',`put a ${c.name} in ${rm}`);UI.placing=UI.free=null;
+  toast(`${c.name} placed in ${rm}.`);commit();return}
+ if(S.me.bricks<c.cost)return;const before=level(),b=c.build||0,rm=roomLabel(SL[slot].room);
+ S.me.bricks-=c.cost;S.items.push({slot,id:c.id,by:'You',ready:S.dayNum+b});redeem(c.name,c.cost,b?'Built':'Bought');clearWish(c.id);
+ feed('me',b?`started building a ${c.name} in ${rm}`:`added a ${c.name} to ${rm}`);UI.placing=null;
+ toast(b?`Construction started. The ${c.name} will be ready in ${b} day${b>1?'s':''}.`:`${c.name} placed. The crew will see it next time they visit.`);
+ const a=level();if(a>before)lvlToast(a);commit()}
+function projPlace(id){UI.placing=id;UI.proj=true;UI.free=null;drawSlots();$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
+function chip(id,n){const c=C[id],P=S.projs[id],left=c.cost-P.f;n=Math.min(n,left,S.me.bricks);if(n<=0){toast('You need some Bricks first');return}
+ const before=level();S.me.bricks-=n;P.f+=n;P.by.You=(P.by.You||0)+n;redeem(c.name,n,'Chipped in');feed('me',`chipped in ${n} Bricks to the ${c.name}`);
+ if(P.f>=c.cost&&c.slot==='side'){feed('me',`and the crew fully funded the ${c.name}!`);toast(`The ${c.name} is funded! Tap a glowing side of the house to put it up.`);commit();projPlace(id);return}
+ if(P.f>=c.cost){let sl=(c.spot&&validSlots(id).find(x=>x.id===c.spot))||validSlots(id)[0];
+  if(!sl){sl=SLOTS.find(x=>x.room===c.room&&x.kind===c.slot&&!x.only&&(x.big||c.w<=26));const old=S.items.findIndex(i=>i.slot===sl.id);if(old>=0){const o=S.items[old];toast(`Moved the ${C[o.id].name} into storage to make room`);if(o.by==='You')S.me.store.push(o.id);S.items.splice(old,1)}}
+  S.items.push({slot:sl.id,id,by:'The crew'});feed('me',`and the crew finished the ${c.name}!`);toast(`The ${c.name} is built! ${c.perk}.`)}
+ else toast(`You chipped in ${n} ${BK} to the ${c.name}`);
+ const a=level();if(a>before)lvlToast(a);commit()}
+function redeemPerk(id){const p=PERKS.find(x=>x.id===id),m=S.me;if(!p||m.bricks<p.cost)return;
+ m.bricks-=p.cost;if(p.game)m.shields=(m.shields||0)+1;redeem(p.name,p.cost,'Crew perk',!p.game);clearWish('perk:'+id);feed('me',`redeemed ${p.name}`);
+ toast(p.game?`Streak shield ready. You have ${m.shields}.`:`Redeemed ${p.name}. The crew has been told!`);commit()}
+const ACT={
+ pick:b=>{UI.pick=b.dataset.id;UI.onbNote='';renderOnb()},
+ movein:()=>moveIn(),
+ tab:b=>{UI.tab=b.dataset.tab;renderTabs();renderPanel();if(b.closest('#me'))$('#tabs').scrollIntoView({behavior:'smooth',block:'start'})},
+ buy:b=>{UI.placing=b.dataset.id;drawSlots();$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})},
+ cancel:()=>{const f=UI.free,pj=UI.proj;UI.placing=UI.free=UI.proj=null;if(pj)renderPanel();drawSlots();if(f)toast('Kept in your storage. Place it any time from the Shop.')},
+ store:b=>{const i=+b.dataset.i,it=S.items[i];if(!it||!mine(it))return;S.items.splice(i,1);S.me.store.push(it.id);if(UI.placing&&UI.free)UI.placing=UI.free=null;toast(`${C[it.id].name} moved to your storage.`);commit()},
+ move:b=>{const i=+b.dataset.i,it=S.items[i];if(!it||!mine(it))return;S.items.splice(i,1);S.me.store.push(it.id);commit();UI.placing=it.id;UI.free=true;drawSlots();$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})},
+ unstore:b=>{const id=b.dataset.id;if(!S.me.store.includes(id))return;if(!validSlots(id).length){toast('No free spot for that right now. Store something else first.');return}UI.placing=id;UI.free=true;drawSlots();$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})},
+ place:b=>placeItem(b.dataset.id),
+ giftopen:b=>{UI.gift=b.dataset.id;$('#cgrid').innerHTML=cGrid()},
+ giftcancel:()=>{UI.gift=null;$('#cgrid').innerHTML=cGrid()},
+ sendgift:b=>{const x=entries().find(e=>e.id===b.dataset.id),f=S.friends.find(q=>q.id===($('#g-to')||{}).value),m=S.me;if(!x||!f)return;if(m.bricks<x.cost){toast('Not enough Bricks for that gift');return}
+  if(x.hat){f.hats=f.hats||[f.hat];if(f.hats.includes(x.hat)){toast(`${f.name} already has one`);return}f.hats.push(x.hat);f.hat=x.hat;sendTo(f.id,{kind:'hat',hat:x.hat})}
+  else{const sl=validSlots(x.c.id,f.id).find(q=>q.room===f.room);if(!sl){toast(`${f.name}'s room has no free spot for that`);return}S.items.push({slot:sl.id,id:x.c.id,by:f.name,gift:'You'})}
+  m.bricks-=x.cost;redeem(x.name,x.cost,'Gift to '+f.name);feed('me',`gifted ${f.name} a ${x.name}`);UI.gift=null;toast(`🎁 You gifted ${f.name} a ${x.name}${x.hat?'. They put it on straight away!':'. It is in their room now.'}`);commit()},
+ chip:b=>chip(b.dataset.id,+b.dataset.n),
+ projplace:b=>projPlace(b.dataset.id),
+ projmove:b=>{const id=b.dataset.id,it=S.items.find(i=>i.id===id);if(!it)return;UI.placing=id;UI.proj=true;UI.free=null;drawSlots();$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})},
+ cc:b=>{UI.cc=b.dataset.v;renderPanel()},
+ wish:b=>{const id=b.dataset.id;S.me.wish=S.me.wish===id?null:id;if(S.me.wish)toast('Pinned to your card. Keep training!');commit()},
+ perk:b=>redeemPerk(b.dataset.id),
+ used:b=>{const x=S.me.red[+b.dataset.i];if(x){x.used=true;toast(`Enjoy your ${esc(x.name)}!`);commit()}},
+ hat:b=>{const k=b.dataset.id,m=S.me;if(!m.hats.includes(k)){if(m.bricks<HATS[k].cost)return;m.bricks-=HATS[k].cost;m.hats.push(k);redeem(HATS[k].name,HATS[k].cost,'Outfit');clearWish('hat:'+k);toast(`New hat: ${HATS[k].name}`)}m.hat=k;commit()},
+ shirt:b=>{S.me.shirt=b.dataset.c;commit()},
+ knock:b=>{const f=S.friends.find(x=>x.id===b.dataset.id);if(!f||f.knocked)return;f.knocked=true;S.me.knockedOn=S.me.knockedOn||{};S.me.knockedOn[f.id]=S.dayNum;sendTo(f.id,{kind:'knock',day:S.dayNum});feed('me',`knocked on ${f.name}'s door`);toast(`You knocked on ${f.name}'s door. If they work out by tomorrow, you both get +15 ${BK}`);commit()},
+ pose:b=>{const m=S.me,k=b.dataset.p;
+  if(k==='walk'){const a=AV.me;m.act='walk';m.sit=null;if(a)m.loc={room:a.room,x:Math.round(a.seat?a.seat.x:a.x)};save();renderAvatars();renderMe();return}
+  if(k==='sit'){const sp=seatsIn(hereOf()).find(x=>!takenBy(x,'me'));if(!sp){toast('Every seat here is taken');return}sitOn(sp.slot,sp.i);return}
+  const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
+ signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
+ pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast(['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'][Math.floor(Math.random()*4)])},
+ climbwall:()=>{if(!UI.placing)rideWall()},
+ zip:()=>{if(!UI.placing)rideZip()},
+ liebed:()=>{if(UI.placing||UI.zipping)return;const m=S.me;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe()},
+ sit:b=>{if(UI.placing)return;sitOn(b.dataset.slot,+b.dataset.i)},
+ unsay:()=>{S.me.say=null;commit()},
+ kudos:b=>{const f=S.feed[+b.dataset.i];if(!f||f.k||!f.fid||S.me.kudos>=5)return;if(has('lounge'))earn(1);f.k=true;S.me.kudos++;LIVE.sb.rpc('give_kudos',{feed_id:f.fid,amt:S.dow===4?4:2}).then(({error})=>error&&toast('Kudos did not send. Try again.'));toast(`Kudos sent: +${S.dow===4?4:2} ${BK} for ${nm(f.who)}${S.dow===4?' (happy hour, double)':''}`);commit()},
+ who:b=>{const id=b.dataset.id;if(id!=='me'&&AV[id]&&!UI.placing){const a=AV[id];goTo(a.room,a.pose==='bed'?place(a.room).x+38:a.pose==='sit'?place(a.room).x+18:a.x+16);return}if(id==='me'){UI.tab='wear'}else{UI.tab='kakis'}renderTabs();renderPanel();$('#tabs').scrollIntoView({behavior:'smooth',block:'start'});if(id!=='me'){const c=$('#fr-'+id);if(c){c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)}}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.getAttribute('data-act')];if(f){if(!b.dataset)b.dataset={};f(b)}});
+$('#house').addEventListener('click',e=>{const h=e.target.closest('.hit');if(!h||UI.placing)return;const pt=$('#house').createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform($('#hit').getScreenCTM().inverse());goTo(h.dataset.room,q.x)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.pk')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}if(e.key==='Enter'&&e.target.id==='u-name'){moveIn();return}if(e.key==='Escape'&&UI.placing){UI.placing=UI.free=UI.proj=null;drawSlots()}});
+const MAP={'say-t':'say','w-sport':'sport','w-min':'min','w-hr':'hr','w-int':'int','w-km':'dkm','w-kcal':'kcal','w-focus':'focus','w-lift':'lift','w-tw':'tw','w-tr':'tr','m-ex':'ex','m-w':'w','m-r':'reps','m-km':'km','m-t':'t','m-txt':'txt','m-kind':'mk','m-rd':'rd','m-rkm':'rkm'};
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id==='u-name'){UI.uname=e.target.value;const m=$('#u-msg');m.textContent=uMsg();m.className=uValid()?'ok':'';$('#movein').disabled=!canMove();const t=document.getElementById('pick-sel');if(t)t.textContent=uname()||'Your room';return}
+ if(id==='go'){const v=e.target.value;if(v==='auto'){S.me.loc=null;save();renderAvatars();renderMe()}else goTo(v);return}
+ if(id==='c-q'||id==='c-sort'||id==='c-aff'){if(id==='c-q')UI.cq=e.target.value;if(id==='c-sort')UI.sort=e.target.value;if(id==='c-aff')UI.aff=e.target.checked;$('#cgrid').innerHTML=cGrid();return}
+ const k=MAP[id];if(!k)return;UI[k]=e.target.value;
+ if(id==='m-kind'||id==='m-rd'||id==='w-sport')renderPanel();else if(id.startsWith('w-'))wPrev();else mPrev()});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='sayf'){const t=String(UI.say||'').replace(/\s+/g,' ').trim();if(!t){toast('Type something short to say');return}S.me.say={t:t.slice(0,40),d:S.dayNum,ts:Date.now()};UI.say='';commit();toast('Your bubble stays up for 8 hours, or until you change it');return}
+ if(e.target.id==='wf'){const sp=UI.sport,rec=sp==='Recovery',km=DIST[sp]?+UI.dkm||0:0;if(!rec&&!(+UI.min>0)){toast('Add how many minutes you trained');return}
+  if(km<0||(+UI.kcal||0)<0){toast('Distance and calories cannot be negative');return}
+  if(sp==='Run'&&km&&UI.min*60/km<150){toast('That pace is faster than a world record. Check the distance and minutes.');return}
+  const t=topEval(),ex={focus:GYM[sp]?UI.focus:'',top:t?t.label:'',pr:t&&t.better?t:null};
+  logWorkout(sp,rec?0:+UI.min,+UI.hr||0,UI.int,'Manual',km,+UI.kcal||0,ex);UI.kcal='';UI.dkm='';UI.tw='';UI.tr='';UI.lift='';renderPanel()}
+ if(e.target.id==='stf'){const v=Math.round(+($('#st-n')||{}).value);if(!(v>=0)||v>100000){toast('Enter your step count for today');return}S.me.steps=v;checkGoal();commit();toast(`Steps saved: ${v.toLocaleString()} today`);return}
+ if(e.target.id==='mf'){const x=msEval();if(!x||!x.better)return;const c={id:Date.now(),label:x.label,key:x.key,val:x.val,pts:x.pts,day:S.dayNum,tier:tierOf(x.imp,x.badge)};S.claims.unshift(c);applyClaim(c);if(x.km&&x.km>S.pbs.long){S.pbs.long=x.km;toast(`That's also your longest run: ${x.km} km`)}commit()}});
+
+/* ---------- live backend (Supabase) ---------- */
+const CFG=window.CLUBHOUSE||{};
+const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const dayOfTs=ts=>{const d=new Date(ts);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const shiftArr=(a,n)=>{a=Array.isArray(a)?a.slice(-7):[];while(a.length<7)a.unshift(0);for(let i=0;i<Math.min(7,Math.max(0,n));i++){a.shift();a.push(0)}return a};
+function blankMe(){return {id:'me',name:'You',skin:'#f1c27d',hair:'#5a3825',shirt:'#2f7dd1',hat:'none',hats:['none'],store:[],bricks:150,xp:0,steps:0,stepGoal:8000,treat:false,dayStreak:0,weekStreak:0,sessions:0,goal:3,
+ mins:[0,0,0,0,0,0,0],cal:[0,0,0,0,0,0,0],kcalAll:0,today:0,recovery:false,freezeUsed:false,log:[],medals:[],red:[],shields:0,wish:null,user:'',room:null,
+ pbs:{},claims:[],kudos:0,knockedOn:{},knocks:[],weeks:{},day:today(),week:isoWeek(new Date())}}
+function baseState(){const t=new Date(),o={v:5,dayNum:today(),me:blankMe(),friends:[],items:[],projs:{},ch:null,feed:[]};
+ o.start=localISO(t);o.startNum=o.dayNum;o.dow=(t.getDay()+6)%7;o.week=isoWeek(t);
+ Object.defineProperties(o,{pbs:{get(){return o.me.pbs}},claims:{get(){return o.me.claims}}});return o}
+
+/* my row <-> state */
+function meData(){const d=JSON.parse(JSON.stringify(S.me));['id','name','user','room'].forEach(k=>delete d[k]);d.seen=Date.now();return d}
+function friendFromRow(r){const d=r.data||{},gap=Math.max(0,S.dayNum-(d.day||S.dayNum));
+ return {id:r.id,room:r.room,name:r.username,user:r.username,device:d.seen?'Active '+ago(dayOfTs(d.seen)).toLowerCase():'',
+  skin:d.skin||'#f1c27d',hair:d.hair||'#5a3825',shirt:d.shirt||'#2f7dd1',hat:d.hat||'none',hatC:d.hatC,hats:d.hats||['none'],
+  mins:shiftArr(d.mins,gap),cal:shiftArr(d.cal,gap),kcalAll:d.kcalAll||0,sessions:d.week===S.week?(d.sessions||0):0,rs:d.sessions||0,goal:d.goal||3,wk:d.week,weeks:d.weeks||{},
+  medals:d.medals||[],say:d.say||null,act:d.act||'walk',sit:d.sit||null,loc:d.loc||null,steps:gap?0:(d.steps||0),treat:gap?false:!!d.treat,
+  dayStreak:d.dayStreak||0,xp:d.xp||0,knocked:(S.me.knockedOn||{})[r.id]===S.dayNum}}
+
+/* house <-> state. Inside the app your own name is 'You'; on the server it is your username. */
+function houseOut(){const me=S.me.user||'You',sw=n=>n==='You'?me:n;
+ return {items:S.items.map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})})),
+  projs:Object.fromEntries(Object.entries(S.projs).map(([k,P])=>[k,{...P,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}])),ch:S.ch}}
+function applyHouse(d){d=d||{};const me=S.me.user,sw=n=>me&&n===me?'You':n;
+ S.items=(d.items||[{slot:'living-f2',id:'sofa',by:'The crew'},{slot:'living-f3',id:'lamp',by:'The crew'},{slot:'living-f1',id:'plant',by:'The crew'}]).filter(i=>C[i.id]&&SL[i.slot]).map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})}));
+ S.projs={};CAT.filter(c=>c.kind==='project').forEach(c=>{const P=(d.projs||{})[c.id]||{f:0,by:{}};S.projs[c.id]={...P,f:P.f||0,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}});
+ S.ch=d.ch||null}
+function mergeHouse(b,m,t){b=b||{};t=t||{};const key=i=>i.slot+'|'+i.id,bi=new Map((b.items||[]).map(i=>[key(i),i])),mi=new Map((m.items||[]).map(i=>[key(i),i]));
+ const items=(t.items||[]).filter(i=>!(bi.has(key(i))&&!mi.has(key(i))));const lost=[];
+ (m.items||[]).forEach(i=>{const k=key(i);if(bi.has(k)){const j=items.findIndex(x=>key(x)===k);if(j>=0)items[j]=i;return}
+  if(items.some(x=>x.slot===i.slot))lost.push(i);else items.push(i)});
+ const projs={},ids=new Set([...Object.keys(t.projs||{}),...Object.keys(m.projs||{})]);
+ ids.forEach(id=>{const B=(b.projs||{})[id]||{f:0,by:{}},M=(m.projs||{})[id]||B,T=(t.projs||{})[id]||{f:0,by:{}},by={...T.by};
+  Object.keys(M.by||{}).forEach(n=>{const dlt=(M.by[n]||0)-((B.by||{})[n]||0);if(dlt)by[n]=(by[n]||0)+dlt});
+  projs[id]={...T,...(M.side&&M.side!==B.side?{side:M.side}:{}),by,f:Math.min(C[id]?C[id].cost:1e9,(T.f||0)+((M.f||0)-(B.f||0)))}});
+ let ch=t.ch||m.ch;if(m.ch&&t.ch&&m.ch.week===t.ch.week&&b.ch&&b.ch.week===m.ch.week)ch={...t.ch,p:Math.round(((t.ch.p||0)+(m.ch.p-(b.ch.p||0)))*10)/10};
+ else if(m.ch&&(!t.ch||t.ch.week!==S.week)&&m.ch.week===S.week)ch=m.ch;
+ return {d:{items,projs,ch},lost}}
+
+/* saving */
+function queueSave(){clearTimeout(LIVE.meT);if(S.me.room)LIVE.meT=setTimeout(pushMe,400);
+ if(JSON.stringify(houseOut())!==JSON.stringify(LIVE.houseBase)){clearTimeout(LIVE.hT);LIVE.hT=setTimeout(pushHouse,250)}}
+async function pushMe(){const {error}=await LIVE.sb.from('players').update({data:meData(),updated_at:new Date().toISOString()}).eq('id',LIVE.uid);netState(error)}
+async function pushHouse(tries=0){if(LIVE.hBusy){LIVE.hAgain=true;return}LIVE.hBusy=true;
+ try{const mine=houseOut();if(JSON.stringify(mine)===JSON.stringify(LIVE.houseBase))return;
+  const {data,error}=await LIVE.sb.from('house').update({data:mine,version:LIVE.houseV+1}).eq('id',1).eq('version',LIVE.houseV).select();
+  if(error){netState(error);return}
+  if(data&&data.length){LIVE.houseV=data[0].version;LIVE.houseBase=mine;netState();return}
+  const {data:cur,error:e2}=await LIVE.sb.from('house').select('data,version').eq('id',1).single();if(e2){netState(e2);return}
+  const {d,lost}=mergeHouse(LIVE.houseBase,mine,cur.data);LIVE.houseV=cur.version;LIVE.houseBase=cur.data;applyHouse(d);
+  lost.forEach(i=>{if(i.by===S.me.user&&C[i.id]){S.me.bricks+=C[i.id].cost;toast(`A Kaki just used that spot, so your ${C[i.id].name} was refunded.`)}});
+  refreshView();if(tries<4){LIVE.hBusy=false;return pushHouse(tries+1)}}
+ finally{LIVE.hBusy=false;if(LIVE.hAgain){LIVE.hAgain=false;setTimeout(pushHouse,50)}}}
+function netState(err){const b=$('#dayc');if(!b)return;b.classList.toggle('off',!!err);if(err){b.title='Not saved: '+(err.message||'connection problem');if(!LIVE.warned){LIVE.warned=true;toast('Could not save to the server. Check your connection; the app will keep trying.')}}else{b.title='';LIVE.warned=false}}
+
+/* loading and live updates */
+async function loadAll(){const sb=LIVE.sb;
+ const [p,h,f]=await Promise.all([sb.from('players').select('id,username,room,data,inbox'),sb.from('house').select('data,version').eq('id',1).single(),sb.from('feed').select('id,who,t,pts,kudos,at').order('at',{ascending:false}).limit(40)]);
+ const err=p.error||h.error||f.error;if(err)throw err;return {players:p.data||[],house:h.data,feed:f.data||[]}}
+function applyFeed(rows){S.feed=rows.map(r=>({fid:r.id,who:r.who===LIVE.uid?'me':r.who,t:r.t,p:r.pts,d:dayOfTs(r.at),k:(r.kudos||[]).includes(LIVE.uid)}))}
+async function refresh(){if(!LIVE.sb||!LIVE.uid)return;let d;try{d=await loadAll();netState()}catch(e){netState(e);return}
+ const mine=d.players.find(r=>r.id===LIVE.uid);
+ if(today()!==S.dayNum){const t=new Date();S.dayNum=today();S.start=localISO(t);S.startNum=S.dayNum;S.dow=(t.getDay()+6)%7;S.week=isoWeek(t)}
+ S.friends=d.players.filter(r=>r.id!==LIVE.uid&&r.room).map(friendFromRow);
+ if(d.house&&d.house.version!==LIVE.houseV&&JSON.stringify(houseOut())===JSON.stringify(LIVE.houseBase)){LIVE.houseV=d.house.version;LIVE.houseBase=d.house.data;applyHouse(d.house.data)}
+ const local=S.feed.filter(e=>!e.fid);applyFeed(d.feed);S.feed=[...local,...S.feed].slice(0,40);
+ if(S.me.room){const msgs=rollMe();ensureCh();checkCh();msgs.forEach((t,i)=>setTimeout(()=>toast(t),i*600));if(mine&&(mine.inbox||[]).length)takeInbox();if(msgs.length)save()}
+ refreshView()}
+let refreshT=0;const refreshSoon=()=>{clearTimeout(refreshT);refreshT=setTimeout(refresh,300)};
+function refreshView(){const ae=document.activeElement,inP=ae&&ae.closest&&ae.closest('#panel'),inMe=ae&&ae.closest&&ae.closest('#me');
+ drawHouse();drawHit();drawSlots();renderAvatars();renderPets();$('#hl').innerHTML=houseBar();
+ $('#dayc').textContent=`${fmtDay(dateOf(S.dayNum))} · week ${S.week}`;
+ if(!S.me.room)renderOnb();if(!inMe)renderMe();if(!inP&&!UI.gift)renderPanel()}
+function subscribe(){try{LIVE.sb.channel('clubhouse').on('postgres_changes',{event:'*',schema:'public',table:'players'},refreshSoon)
+  .on('postgres_changes',{event:'*',schema:'public',table:'house'},refreshSoon).on('postgres_changes',{event:'*',schema:'public',table:'feed'},refreshSoon).subscribe()}catch(e){}
+ setInterval(refresh,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSoon()})}
+
+/* things other Kakis send you */
+function sendTo(id,item){return LIVE.sb.rpc('send',{to_player:id,item}).then(({error})=>{if(error)toast('That did not reach your Kaki. Try again in a moment.')})}
+async function takeInbox(){if(LIVE.inboxBusy)return;LIVE.inboxBusy=true;
+ try{const {data,error}=await LIVE.sb.rpc('take_inbox');if(error||!Array.isArray(data)||!data.length)return;const m=S.me;
+  data.forEach(x=>{const who=esc(nm(x.from));
+   if(x.kind==='bricks'){m.bricks+=+x.n||0;toast(x.why==='kudos'?`${who} gave you kudos: +${x.n} ${BK}`:`${who} trained after your knock: +${x.n} ${BK}`)}
+   else if(x.kind==='hat'&&HATS[x.hat]){if(!m.hats.includes(x.hat))m.hats.push(x.hat);m.hat=x.hat;toast(`🎁 ${who} gifted you a ${HATS[x.hat].name}! You're wearing it now.`)}
+   else if(x.kind==='knock'){m.knocks=(m.knocks||[]).concat({from:x.from,day:+x.day||S.dayNum});toast(`${who} knocked on your door. Work out by tomorrow and you both get +15 ${BK}`)}});
+  commit()}finally{LIVE.inboxBusy=false}}
+function answerKnocks(){const m=S.me,K=(m.knocks||[]).filter(k=>k.day>=S.dayNum-1);if(!K.length)return;const from=[...new Set(K.map(k=>k.from))];m.knocks=[];
+ earn(15);from.forEach(id=>sendTo(id,{kind:'bricks',n:15,why:'knock'}));
+ const names=from.map(nm).join(' & ');feed('me',`answered ${names}'s knock with a workout: +15 Bricks each`,15);setTimeout(()=>toast(`You answered the knock: +15 ${BK} for you and ${esc(names)}`),500)}
+
+/* days and weeks */
+function rollMe(){const m=S.me,d=today(),wk=isoWeek(new Date()),msgs=[];if(!m.day)m.day=d;
+ if(m.day<d){const gap=d-m.day;
+  if(m.dayStreak>0&&(gap>1||!m.treat)){if(m.shields>0){m.shields--;msgs.push('A streak shield saved your daily streak')}else if(has('sauna')&&!m.freezeUsed){m.freezeUsed=true;msgs.push('The Sauna saved your daily streak')}else{m.dayStreak=0;msgs.push('Daily streak reset. No stress, today is a fresh start.')}}
+  m.mins=shiftArr(m.mins,gap);m.cal=shiftArr(m.cal,gap);m.steps=0;m.treat=false;m.today=0;m.kudos=0;m.day=d;m.knocks=(m.knocks||[]).filter(k=>k.day>=d-1);
+  msgs.push(`Good morning! It's ${fmtDay(dateOf(S.dayNum),true)}.`);
+  S.items.filter(i=>i.ready&&C[i.id]&&C[i.id].build&&i.ready>d-gap&&i.ready<=d&&i.by==='You').forEach(i=>msgs.push(`The ${C[i.id].name} is built! ${C[i.id].perk||''}`))}
+ if(m.week!==wk){const prev=m.week;m.weeks=m.weeks||{};m.weeks[prev]=m.sessions;
+  const P=players(),hit=p=>p.id==='me'?m.sessions>=m.goal:((p.weeks||{})[prev]??(p.wk===prev?p.rs:0))>=p.goal;
+  if(P.length>1&&P.every(hit)){earn(100);feed('me','and the whole crew hit their weekly goals: +100 Bricks each',100);msgs.push(`Co-op bonus! Everyone hit their goal last week: +100 ${BK}`)}
+  m.weekStreak=m.sessions>=m.goal?m.weekStreak+1:0;m.sessions=0;m.recovery=false;if(wk%4===0)m.freezeUsed=false;m.week=wk;
+  Object.keys(m.weeks).sort((a,b)=>b-a).slice(8).forEach(k=>delete m.weeks[k])}
+ return msgs}
+function ensureCh(){if(S.ch&&S.ch.week===S.week)return;const fresh=!S.ch,c=pick(CHS);S.ch={t:c.t,g:c.g,p:0,week:S.week};if(!fresh)toast(`New week! This week's challenge: ${c.t}`)}
+function checkCh(){if(S.ch&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone=S.ch.week;earn(50);toast(`The Kakis finished the weekly challenge: +50 ${BK} each`);save()}}
+
+/* sign-in */
+function gate(kind,note){const g=$('#auth');$('#outb').hidden=!(kind==='outsider');
+ if(kind==='setup')g.innerHTML=`<div class="onb card"><h2>Almost ready</h2><p>This copy of the Clubhouse isn't connected to its database yet. The host needs to put the Supabase project URL and publishable key in <code>config.js</code>.</p></div>`;
+ else if(kind==='login')g.innerHTML=`<form class="onb card" id="loginf"><h2>Welcome to the Clubhouse</h2><p>Sign in with the email your host added to the Kakis list. We'll email you a link, with no password needed.</p>
+  <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(UI.email||'')}">
+  <small id="l-msg">${note||''}</small><button type="submit" id="l-go">Email me a sign-in link</button></form>`;
+ else if(kind==='outsider')g.innerHTML=`<div class="onb card"><h2>You're not on the list yet</h2><p>${esc(LIVE.email)} isn't one of the Kakis for this Clubhouse. Ask the host to add your email, then sign in again.</p><button data-act="signout">Sign out</button></div>`;
+ else if(kind==='error')g.innerHTML=`<div class="onb card"><h2>Can't reach the Clubhouse</h2><p>${esc(note||'Check your connection and try again.')}</p><button onclick="location.reload()">Try again</button></div>`;
+ else g.innerHTML=''}
+document.addEventListener('submit',async e=>{if(e.target.id!=='loginf')return;e.preventDefault();e.stopImmediatePropagation();const em=String($('#l-email').value).trim();UI.email=em;const b=$('#l-go');b.disabled=true;
+ const {error}=await LIVE.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+ if(error){gate('login',`<span class="err">${esc(error.message)}</span>`)}else gate('login',`Check ${esc(em)} for a sign-in link. You can close this tab and open the link on this device.`)},true);
+
+async function boot(){S=baseState();
+ if(!CFG.url||!CFG.key||!window.supabase){gate('setup');return}
+ const opts=CFG.testJwt?{global:{headers:{Authorization:'Bearer '+CFG.testJwt}},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}:{};
+ LIVE.sb=window.supabase.createClient(CFG.url,CFG.key,opts);let user=null;
+ if(CFG.testJwt){const p=JSON.parse(atob(CFG.testJwt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));user={id:p.sub,email:p.email}}
+ else{const {data}=await LIVE.sb.auth.getSession();user=data.session&&data.session.user;
+  LIVE.sb.auth.onAuthStateChange((ev)=>{if((ev==='SIGNED_IN'&&!LIVE.uid)||ev==='SIGNED_OUT')setTimeout(()=>location.reload(),50)})}
+ if(!user){gate('login');return}
+ LIVE.uid=user.id;LIVE.email=user.email||'';
+ const mem=await LIVE.sb.rpc('is_member');if(mem.error){gate('error',mem.error.message);return}if(!mem.data){gate('outsider');return}
+ let d;try{d=await loadAll()}catch(e){gate('error',e.message);return}
+ const mine=d.players.find(r=>r.id===LIVE.uid);
+ if(mine)S.me=Object.assign(blankMe(),mine.data||{},{id:'me',name:'You',user:mine.username,room:mine.room});
+ S.friends=d.players.filter(r=>r.id!==LIVE.uid&&r.room).map(friendFromRow);
+ LIVE.houseV=d.house.version;LIVE.houseBase=d.house.data;applyHouse(d.house.data);applyFeed(d.feed);
+ gate('');$('#outb').hidden=false;LIVE.ready=true;
+ const msgs=mine?rollMe():[];ensureCh();if(mine)checkCh();
+ renderAll();setTimeout(()=>$('#house').classList.add('ready'),60);
+ msgs.forEach((t,i)=>setTimeout(()=>toast(t),400+i*700));
+ save();if(mine&&(mine.inbox||[]).length)takeInbox();
+ subscribe();
+ setInterval(wander,3200);setInterval(catWander,2600);setInterval(drawClocks,15000);
+ setInterval(()=>{if(S.me.say&&!sayOf(S.me)){S.me.say=null;save();renderAvatars();renderMe()}},30000)}
+
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Free Supabase projects pause after 7 days without activity. This pings the
+# database once a day so the Clubhouse stays awake even in a quiet week.
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping the database
+        run: |
+          URL=$(grep -oE "url: *'[^']*'" config.js | sed -E "s/url: *'([^']*)'/\1/")
+          KEY=$(grep -oE "key: *'[^']*'" config.js | sed -E "s/key: *'([^']*)'/\1/")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js is not filled in yet"; exit 0; fi
+          curl -fsS "$URL/rest/v1/house?select=id" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" > /dev/null
+          echo "Pinged $URL"
