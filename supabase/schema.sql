@@ -163,7 +163,51 @@ end $$;
 grant execute on function public.check_club(text) to anon, authenticated;
 grant execute on function public.join_club(text) to authenticated;
 
--- 8. Live updates.
+-- 8. Apple Health sync. Each Kaki makes a personal sync code in the app; their iPhone
+--    Shortcut sends steps and workouts with it. Only a hash of the code is stored.
+create table if not exists public.sync_tokens (
+  player_id uuid primary key references public.players (id) on delete cascade,
+  token_hash text not null unique,
+  created_at timestamptz not null default now(),
+  last_sync timestamptz
+);
+alter table public.sync_tokens enable row level security;
+revoke all on public.sync_tokens from anon, authenticated;
+
+create or replace function public.new_sync_token() returns text
+language plpgsql security definer set search_path = public as $$
+declare t text := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+begin
+  if not exists (select 1 from public.players where id = auth.uid()) then raise exception 'move in first'; end if;
+  insert into public.sync_tokens (player_id, token_hash)
+  values (auth.uid(), encode(sha256(convert_to(t, 'UTF8')), 'hex'))
+  on conflict (player_id) do update set token_hash = excluded.token_hash, created_at = now();
+  return t;
+end $$;
+
+-- Called by the iPhone Shortcut. Lenient about formats, because Shortcuts sends text.
+create or replace function public.health_sync(token text, steps text default null, workouts text default null) returns text
+language plpgsql security definer set search_path = public as $$
+declare pid uuid; n numeric;
+begin
+  select player_id into pid from public.sync_tokens
+   where token_hash = encode(sha256(convert_to(coalesce(token, ''), 'UTF8')), 'hex');
+  if pid is null then return 'Unknown sync code. Set up the iPhone sync again in the Clubhouse.'; end if;
+  begin n := round(nullif(regexp_replace(split_part(coalesce(steps, ''), '.', 1), '[^0-9]', '', 'g'), '')::numeric);
+  exception when others then n := null; end;
+  if n is not null and (n < 0 or n > 200000) then n := null; end if;
+  update public.players
+     set inbox = inbox || jsonb_build_array(jsonb_build_object('kind', 'health', 'steps', n,
+                   'workouts', left(coalesce(workouts, ''), 4000), 'at', now())),
+         updated_at = now()
+   where id = pid;
+  update public.sync_tokens set last_sync = now() where player_id = pid;
+  return 'Synced to the Clubhouse' || coalesce(': ' || n || ' steps', '');
+end $$;
+grant execute on function public.new_sync_token() to authenticated;
+grant execute on function public.health_sync(text, text, text) to anon, authenticated;
+
+-- 9. Live updates.
 do $$ begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     begin alter publication supabase_realtime add table public.players; exception when duplicate_object then null; end;
@@ -172,9 +216,10 @@ do $$ begin
   end if;
 end $$;
 
--- 9. Set the club password: replace CHANGE-ME below with the password you'll share
---    with the Kakis, then run the file. To change it later, edit and run just this statement.
---    Don't commit your real password to GitHub; only type it here in Supabase.
+-- 10. Set the club password: replace CHANGE-ME below with the password you'll share
+--     with the Kakis, then run. Left as CHANGE-ME, this does nothing, so re-running the
+--     file later never resets your password. Don't commit your real password to GitHub.
 insert into public.club_secret (id, code_hash)
-values (1, encode(sha256(convert_to('CHANGE-ME', 'UTF8')), 'hex'))
+select 1, encode(sha256(convert_to(p, 'UTF8')), 'hex') from (values ('CHANGE-ME')) as v(p)
+where p <> 'CHANGE-ME'
 on conflict (id) do update set code_hash = excluded.code_hash;

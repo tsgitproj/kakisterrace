@@ -212,6 +212,8 @@ button.rt:disabled{opacity:1}
 .wl{font:600 3.6px "Pixelify Sans",monospace;fill:#5a3a22;text-anchor:middle}
 /* moving around */
 .hit{fill:transparent;cursor:pointer}
+.hsync{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0 14px}.hsync small{display:block;color:var(--mute)}
+.hs{max-width:640px}.hs .cp{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:6px 0}.hs .cp span{font-weight:600;font-size:14px}.hs code{font-size:12px;word-break:break-all;background:var(--soft);padding:6px 8px;border-radius:8px}.hs .cp button{min-height:36px;padding:4px 12px}.hs ol.steps{padding-left:20px}.hs ol.steps li{margin:6px 0}
 #dayc.off{background:#b3261e}
 .err{color:#b3261e}
 .synch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.synch h3{margin:0}
@@ -839,7 +841,7 @@ function logWorkout0(sport,min,hr,int,src,km,kcal,ex){const m=S.me,sc=score(spor
   kc=kcal>0?Math.round(kcal):estKcal(sport,min,int,hr,km);m.cal[6]+=kc;m.kcalAll=(m.kcalAll||0)+kc;
   const what=km&&DIST[sport]?`${km} km ${sport.toLowerCase()} in ${min} min`:`${min}-minute ${ex.focus&&GYM[sport]?ex.focus.toLowerCase()+' ':''}${sport.toLowerCase()}`;
   feed('me',`${src==='Manual'?'logged':'synced'} a ${what}${src!=='Manual'?' from '+src:''} · ${kc} kcal`,sc.t);
-  if(sport==='Run'||sport==='Walk'){const k=km||Math.round(min/(sport==='Run'?6:12)*10)/10;addCh(k);m.steps+=Math.round(k*1300)}
+  if(sport==='Run'||sport==='Walk'){const k=km||Math.round(min/(sport==='Run'?6:12)*10)/10;addCh(k);if(src!=='Apple Health')m.steps+=Math.round(k*1300)}
   if(sport==='Run'&&km)longPB(km,src);
   if(ws<m.goal&&m.sessions>=m.goal)setTimeout(()=>toast('Weekly goal hit! Your weekly streak is safe.'),300)}
  earn(sc.t);m.today+=sc.t;
@@ -902,7 +904,8 @@ function pLog(){const sm=has('smoothie'),io=[['auto','Usual for this activity'],
   <div id="w-prev" class="prev" aria-live="polite"></div>
   <button type="submit">Log workout</button></form>
  <div class="card"><h3>Today's steps</h3><form id="stf" class="say"><label class="sr" for="st-n">Steps so far today</label><input id="st-n" type="number" inputmode="numeric" min="0" max="100000" placeholder="${S.me.steps?S.me.steps.toLocaleString()+' so far':'Steps from your phone or watch'}"><button type="submit">Save</button></form>
-  <p class="hint">Copy today's total from Apple Health, Google Fit or your watch. Automatic device sync is planned for a later update.</p>
+  <p class="hint">Copy today's total from your phone or watch, or let your iPhone send it for you.</p>
+  <div class="hsync"><div><b>iPhone and Apple Watch</b><small>Send steps and workouts from Apple Health every evening</small></div><button class="sec" data-act="hsetup">Set up iPhone sync</button></div>
   <h3>Your recent workouts</h3>${recentList()}</div></div>`}
 function wPrev(){const el=$('#w-prev');if(!el)return;const sp=UI.sport,s=score(sp,+UI.min,+UI.hr||0,UI.int);let info='';
  if(sp!=='Recovery'){const est=estKcal(sp,+UI.min,UI.int,+UI.hr||0,DIST[sp]?+UI.dkm:0),k=$('#w-kcal');if(k)k.placeholder=est?`About ${est}`:'Optional';
@@ -1118,6 +1121,9 @@ const ACT={
   if(k==='walk'){const a=AV.me;m.act='walk';m.sit=null;if(a)m.loc={room:a.room,x:Math.round(a.seat?a.seat.x:a.x)};save();renderAvatars();renderMe();return}
   if(k==='sit'){const sp=seatsIn(hereOf()).find(x=>!takenBy(x,'me'));if(!sp){toast('Every seat here is taken');return}sitOn(sp.slot,sp.i);return}
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
+ hsetup:async b=>{b.disabled=true;const {data,error}=await LIVE.sb.rpc('new_sync_token');b.disabled=false;if(error){toast('Could not make a sync code: '+esc(error.message));return}hsGuide(data)},
+ hclose:()=>{$('#auth').innerHTML=''},
+ hcopy:b=>{const v=b.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1200)},()=>toast('Press and hold the text to copy it'))},
  authmode:b=>{UI.authMode=b.dataset.m;gate('login')},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
  pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast(['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'][Math.floor(Math.random()*4)])},
@@ -1217,7 +1223,7 @@ async function refresh(){if(!LIVE.sb||!LIVE.uid)return;let d;try{d=await loadAll
  S.friends=d.players.filter(r=>r.id!==LIVE.uid&&r.room).map(friendFromRow);
  if(d.house&&d.house.version!==LIVE.houseV&&JSON.stringify(houseOut())===JSON.stringify(LIVE.houseBase)){LIVE.houseV=d.house.version;LIVE.houseBase=d.house.data;applyHouse(d.house.data)}
  const local=S.feed.filter(e=>!e.fid);applyFeed(d.feed);S.feed=[...local,...S.feed].slice(0,40);
- if(S.me.room){const msgs=rollMe();ensureCh();checkCh();msgs.forEach((t,i)=>setTimeout(()=>toast(t),i*600));if(mine&&(mine.inbox||[]).length)takeInbox();if(msgs.length)save()}
+ if(S.me.room){const msgs=mine&&(mine.inbox||[]).length?await takeInbox():[];msgs.push(...rollMe());ensureCh();checkCh();msgs.forEach((t,i)=>setTimeout(()=>toast(t),i*600));if(msgs.length)save()}
  refreshView()}
 let refreshT=0;const refreshSoon=()=>{clearTimeout(refreshT);refreshT=setTimeout(refresh,300)};
 function refreshView(){const ae=document.activeElement,inP=ae&&ae.closest&&ae.closest('#panel'),inMe=ae&&ae.closest&&ae.closest('#me');
@@ -1230,19 +1236,36 @@ function subscribe(){try{LIVE.sb.channel('clubhouse').on('postgres_changes',{eve
 
 /* things other Kakis send you */
 function sendTo(id,item){return LIVE.sb.rpc('send',{to_player:id,item}).then(({error})=>{if(error)toast('That did not reach your Kaki. Try again in a moment.')})}
-async function takeInbox(){if(LIVE.inboxBusy)return;LIVE.inboxBusy=true;
- try{const {data,error}=await LIVE.sb.rpc('take_inbox');if(error||!Array.isArray(data)||!data.length)return;const m=S.me;
-  data.forEach(x=>{const who=esc(nm(x.from));
-   if(x.kind==='bricks'){m.bricks+=+x.n||0;toast(x.why==='kudos'?`${who} gave you kudos: +${x.n} ${BK}`:`${who} trained after your knock: +${x.n} ${BK}`)}
-   else if(x.kind==='hat'&&HATS[x.hat]){if(!m.hats.includes(x.hat))m.hats.push(x.hat);m.hat=x.hat;toast(`🎁 ${who} gifted you a ${HATS[x.hat].name}! You're wearing it now.`)}
-   else if(x.kind==='knock'){m.knocks=(m.knocks||[]).concat({from:x.from,day:+x.day||S.dayNum});toast(`${who} knocked on your door. Work out by tomorrow and you both get +15 ${BK}`)}});
-  commit()}finally{LIVE.inboxBusy=false}}
+async function takeInbox(){if(LIVE.inboxBusy)return [];LIVE.inboxBusy=true;const msgs=[];
+ try{const {data,error}=await LIVE.sb.rpc('take_inbox');if(error||!Array.isArray(data)||!data.length)return msgs;const m=S.me;
+  data.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at))).forEach(x=>{const who=esc(nm(x.from));
+   if(x.kind==='bricks'){m.bricks+=+x.n||0;msgs.push(x.why==='kudos'?`${who} gave you kudos: +${x.n} ${BK}`:`${who} trained after your knock: +${x.n} ${BK}`)}
+   else if(x.kind==='hat'&&HATS[x.hat]){if(!m.hats.includes(x.hat))m.hats.push(x.hat);m.hat=x.hat;msgs.push(`🎁 ${who} gifted you a ${HATS[x.hat].name}! You're wearing it now.`)}
+   else if(x.kind==='knock'){m.knocks=(m.knocks||[]).concat({from:x.from,day:+x.day||S.dayNum});msgs.push(`${who} knocked on your door. Work out by tomorrow and you both get +15 ${BK}`)}
+   else if(x.kind==='health'){const d=dayOfTs(x.at||Date.now());if(d>m.day&&d<=today())msgs.push(...rollMe(d));msgs.push(...applyHealth(x,d===m.day))}});
+  save();return msgs}finally{LIVE.inboxBusy=false}}
+/* Apple Health (iPhone Shortcut) */
+const HK=[[/run/i,'Run'],[/walk|hik/i,'Walk'],[/cycl|bik|ride|spin/i,'Ride'],[/swim/i,'Swim'],[/yoga|pilates|flexib|mind|stretch|tai ?chi/i,'Yoga'],[/hiit|interval|high.?intensity|cross|box|dance|cardio|row|elliptical|stair/i,'HIIT'],[/strength|weight|functional|core/i,'Strength']];
+function parseDur(t){t=String(t||'').trim().toLowerCase().replace(',','.');let m;
+ if((m=t.match(/^(\d+):(\d{1,2}):(\d{1,2})$/)))return +m[1]*60+ +m[2]+ +m[3]/60;
+ if((m=t.match(/^(\d+):(\d{1,2})$/)))return +m[1]+ +m[2]/60;
+ let tot=0,hit=false;t.replace(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours|m|min|mins|minute|minutes|s|sec|secs|second|seconds)\b/g,(_,n,u)=>{hit=true;tot+=u[0]==='h'?n*60:u[0]==='m'?+n:n/60});
+ if(hit)return tot;const n=parseFloat(t);return isNaN(n)?0:n>600?n/60:n}
+function parseKm(t){const m=String(t||'').toLowerCase().replace(',','.').match(/(\d+(?:\.\d+)?)\s*(km|mi|m)\b/);if(!m)return 0;return m[2]==='mi'?+m[1]*1.609:m[2]==='m'?+m[1]/1000:+m[1]}
+function applyHealth(x,sameDay){const m=S.me;m.synced=m.synced||[];let n=0;const st=Math.round(+x.steps||0);
+ if(sameDay&&st>m.steps){m.steps=st;checkGoal()}
+ String(x.workouts||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,10).forEach(l=>{const f=l.split(/\s*[;|\t]\s*/),id=(f[2]||'')+'|'+(f[0]||'');
+  if(m.synced.includes(id))return;const min=Math.round(parseDur(f[1]));if(!(min>=1&&min<=600))return;
+  const sp=(HK.find(([r])=>r.test(f[0]||''))||[0,'Walk'])[1],km=DIST[sp]?Math.round(parseKm(f[3])*100)/100:0;
+  m.synced.push(id);m.synced=m.synced.slice(-60);logWorkout(sp,min,0,'auto','Apple Health',km,0);n++});
+ return st||n?[`Synced from Apple Health: ${[sameDay&&st?st.toLocaleString()+' steps':'',n?n+' workout'+(n>1?'s':''):''].filter(Boolean).join(' and ')||'nothing new'}`]:[]}
 function answerKnocks(){const m=S.me,K=(m.knocks||[]).filter(k=>k.day>=S.dayNum-1);if(!K.length)return;const from=[...new Set(K.map(k=>k.from))];m.knocks=[];
  earn(15);from.forEach(id=>sendTo(id,{kind:'bricks',n:15,why:'knock'}));
  const names=from.map(nm).join(' & ');feed('me',`answered ${names}'s knock with a workout: +15 Bricks each`,15);setTimeout(()=>toast(`You answered the knock: +15 ${BK} for you and ${esc(names)}`),500)}
 
 /* days and weeks */
-function rollMe(){const m=S.me,d=today(),wk=isoWeek(new Date()),msgs=[];if(!m.day)m.day=d;
+const dateOfDay=n=>{const t=new Date(n*864e5);return new Date(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())};
+function rollMe(d=today()){const m=S.me,wk=isoWeek(dateOfDay(d)),msgs=[];if(!m.day)m.day=d;
  if(m.day<d){const gap=d-m.day;
   if(m.dayStreak>0&&(gap>1||!m.treat)){if(m.shields>0){m.shields--;msgs.push('A streak shield saved your daily streak')}else if(has('sauna')&&!m.freezeUsed){m.freezeUsed=true;msgs.push('The Sauna saved your daily streak')}else{m.dayStreak=0;msgs.push('Daily streak reset. No stress, today is a fresh start.')}}
   m.mins=shiftArr(m.mins,gap);m.cal=shiftArr(m.cal,gap);m.steps=0;m.treat=false;m.today=0;m.kudos=0;m.day=d;m.knocks=(m.knocks||[]).filter(k=>k.day>=d-1);
@@ -1258,6 +1281,25 @@ function ensureCh(){if(S.ch&&S.ch.week===S.week)return;const fresh=!S.ch,c=pick(
 function checkCh(){if(S.ch&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone=S.ch.week;earn(50);toast(`The Kakis finished the weekly challenge: +50 ${BK} each`);save()}}
 
 /* sign-in */
+function hsGuide(tok){const url=CFG.url+'/rest/v1/rpc/health_sync',cp=(l,v)=>`<div class="cp"><span>${l}</span><code>${esc(v)}</code><button type="button" class="sec" data-act="hcopy" data-v="${esc(v)}">Copy</button></div>`;
+ $('#auth').innerHTML=`<div class="onb card hs"><h2>iPhone sync</h2><p>Do this on your iPhone, in the <b>Shortcuts</b> app. It takes about 5 minutes, once. Keep this page open so you can copy from it.</p>
+ ${cp('Address',url)}${cp('apikey',CFG.key)}${cp('Your sync code',tok)}
+ <p class="small">Your sync code is personal, so don't share it. Making a new one stops the old one working.</p>
+ <ol class="steps">
+ <li>In Shortcuts, tap <b>+</b> to make a new shortcut and name it <b>Clubhouse sync</b>.</li>
+ <li>Add <b>Find Health Samples</b>. Set <i>Type</i> to <b>Steps</b>, add the filter <i>Start Date is Today</i>, set <i>Group By</i> to <b>Day</b> and <i>Limit</i> to 1.</li>
+ <li>Add <b>Get Details of Health Samples</b> and choose <b>Value</b>. That's today's steps.</li>
+ <li>Add another <b>Find Health Samples</b>. Set <i>Type</i> to <b>Workouts</b> and add the filter <i>Start Date is Today</i>.</li>
+ <li>Add <b>Repeat with Each</b>, using those workout samples. Inside the repeat, add a <b>Text</b> action. In it, insert <i>Repeat Item</i> and tap it to pick <b>Type</b>, then type <b>;</b>, insert <i>Repeat Item → Duration</i>, type <b>;</b>, then insert <i>Repeat Item → Start Date</i>.</li>
+ <li>After <i>End Repeat</i>, add <b>Combine Text</b>: <i>Repeat Results</i>, combined with <b>New Lines</b>.</li>
+ <li>Add <b>Get Contents of URL</b>, paste the <b>Address</b>, then tap <i>Show More</i>:
+  <ul><li><i>Method</i>: <b>POST</b></li><li><i>Headers</i>: add <b>apikey</b> with the apikey value above</li>
+  <li><i>Request Body</i>: <b>JSON</b>, with three <b>Text</b> fields: <b>token</b> = your sync code, <b>steps</b> = the <i>Details of Health Samples</i> from step 3, <b>workouts</b> = the <i>Combined Text</i> from step 6</li></ul></li>
+ <li>Tap ▶ to run it. Allow access to Health when asked. It should say <b>Synced to the Clubhouse</b>.</li>
+ <li>To run it every evening: go to <b>Automation → + → Time of Day</b>, pick 9:00 PM and <b>Daily</b>, choose <b>Run Immediately</b>, then pick <b>Clubhouse sync</b>.</li>
+ </ol>
+ <p class="small">Synced steps and workouts show up next time you open the Clubhouse. If you also logged a workout by hand, it'll count twice, so pick one way per workout.</p>
+ <button data-act="hclose">Done</button></div>`;$('#auth').scrollTop=0}
 function gate(kind,note){const g=$('#auth');$('#outb').hidden=!(kind==='outsider');
  if(kind==='setup')g.innerHTML=`<div class="onb card"><h2>Almost ready</h2><p>This copy of the Clubhouse isn't connected to its database yet. The host needs to put the Supabase project URL and publishable key in <code>config.js</code>.</p></div>`;
  else if(kind==='login'){const nw=UI.authMode==='new';g.innerHTML=`<form class="onb card" id="loginf"><h2>Welcome to the Clubhouse</h2>
@@ -1307,10 +1349,10 @@ async function boot(){S=baseState();
  S.friends=d.players.filter(r=>r.id!==LIVE.uid&&r.room).map(friendFromRow);
  LIVE.houseV=d.house.version;LIVE.houseBase=d.house.data;applyHouse(d.house.data);applyFeed(d.feed);
  gate('');$('#outb').hidden=false;LIVE.ready=true;
- const msgs=mine?rollMe():[];ensureCh();if(mine)checkCh();
+ let msgs=[];if(mine){if((mine.inbox||[]).length)msgs=await takeInbox();msgs.push(...rollMe())}ensureCh();if(mine)checkCh();
  renderAll();setTimeout(()=>$('#house').classList.add('ready'),60);
  msgs.forEach((t,i)=>setTimeout(()=>toast(t),400+i*700));
- save();if(mine&&(mine.inbox||[]).length)takeInbox();
+ save();
  subscribe();
  setInterval(wander,3200);setInterval(catWander,2600);setInterval(drawClocks,15000);
  setInterval(()=>{if(S.me.say&&!sayOf(S.me)){S.me.say=null;save();renderAvatars();renderMe()}},30000)}
