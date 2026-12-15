@@ -651,10 +651,10 @@ function pos(el,a){const R=place(a.room);let x,y;
   el.style.transition=`transform ${dur}s linear`;el.classList.add('walk');set();
   el._t=setTimeout(()=>el.classList.remove('walk'),dur*1000);return}
  const P0=parseInt(prev.f),P1=parseInt(f);
- if((P0===3)!==(P1===3)){const top=[201,124],bot=[175,168],mid=[196,112],fin=f.length>1?'j':'w',st=[];
-  if(P0===3){st.push(['w',...bot],['w',...top]);if(P1===2)st.push(['j',...mid],[fin,x,y]);else st.push(['j',x,y])}
-  else{if(P0===2)st.push(['w',...mid]);st.push(['j',...top],['w',...bot],[fin,x,y])}
-  return climb(el,prev,st)}
+ if(P0&&P1){// walk via the stairs: living room ↔ middle floor ↔ top floor (the roof has no stairs, so it fades)
+  const W=[[175,168],[201,124],[196,112],[157,76],[150,68]],E={3:0,2:2,1:4},lo=Math.min(E[P0],E[P1]),hi=Math.max(E[P0],E[P1]);
+  let pts=W.slice(lo,hi+1);if(P0<P1)pts=pts.reverse();
+  const st=pts.map(q=>['w',...q]);st.push([f.length>1?'j':'w',x,y]);return climb(el,prev,st)}
  el.style.transition='opacity .25s';el.style.opacity=0;
  el._t=setTimeout(()=>{el.style.transition='none';set();void el.getBoundingClientRect();el.style.transition='opacity .25s';el.style.opacity=1},270);
 }
