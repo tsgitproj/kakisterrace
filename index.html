@@ -638,28 +638,38 @@ function layout(){
 }
 const ZIP=[25,-16,233,166],ZIPH=24;
 const FLOOR={roof:0,r1:1,r2:1,r3:1,r4:2,r5:2,stairs:2,living:3};
+const SBOT=[196,112],STOP=[157,76],WAY=[[175,168],[201,124],SBOT,STOP,[150,68]],WIX={3:0,2:2,1:4};
+// Waypoints between two spots: down/up the living-room stairs, the middle-floor stairs, or off the steps onto the floor.
+function route(r0,P0,r1,P1){if(P0===P1)return P0===2&&(r0==='stairs')!==(r1==='stairs')?[SBOT]:[];
+ const lo=Math.min(WIX[P0],WIX[P1]),hi=Math.max(WIX[P0],WIX[P1]);let pts=WAY.slice(lo,hi+1);if(P0<P1)pts=pts.reverse();
+ if(r0==='stairs'&&pts[0]===SBOT&&pts[1]===STOP)pts=pts.slice(1);
+ if(r1==='stairs'&&pts[pts.length-1]===SBOT&&pts[pts.length-2]===STOP)pts=pts.slice(0,-1);
+ return pts}
 function pos(el,a){const R=place(a.room);let x,y;
  if(a.pose==='bed'){x=R.x+2;y=R.top+44}else if(a.seat){x=a.seat.x;y=a.seat.y}else{x=a.x;y=floorY(a.room,a.x)}
- const prev=el._p,f=FLOOR[a.room]+(a.pose==='bed'?'b':a.seat?'s'+a.seat.slot+a.seat.i:'');if(prev&&prev.x===x&&prev.y===y&&prev.f===f)return;el._p={x,y,f};
+ const prev=el._p,f=FLOOR[a.room]+(a.pose==='bed'?'b':a.seat?'s'+a.seat.slot+a.seat.i:'');if(prev&&prev.x===x&&prev.y===y&&prev.f===f)return;
+ if(el._climb&&prev){el._queued=true;return}// finish the walk in progress first, then head to the new spot
+ el._p={x,y,f,room:a.room};
  const set=()=>{el.style.transform=`translate(${x}px,${y}px)`};
- clearTimeout(el._t);clearTimeout(el._t2);el.classList.remove('walk');el.style.opacity=1;el._climb=false;el._travel=false;
+ clearTimeout(el._t);clearTimeout(el._t2);el.classList.remove('walk');el.style.opacity=1;el._climb=false;el._travel=false;el._queued=false;
  if(!prev||!$('#house').classList.contains('ready')||matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transition='none';el.style.opacity=1;set();return}
- if(prev.x===x&&prev.y===y&&prev.f===f)return;
- const face=el.querySelector('.face');
- if(prev.f===f){const d=Math.hypot(x-prev.x,y-prev.y),dur=Math.max(.35,d/16);
+ const P0=parseInt(prev.f),P1=parseInt(f);
+ if(P0&&P1){const pts=route(prev.room,P0,a.room,P1);
+  if(pts.length||prev.f!==f){const st=pts.map(q=>['w',...q]);if(f.length>1)st.push(['w',x,floorY(a.room,x)],['j',x,y]);else st.push(['w',x,y]);el._travel=true;return climb(el,prev,st)}
+  const face=el.querySelector('.face'),d=Math.hypot(x-prev.x,y-prev.y),dur=Math.max(.35,d/16);
   if(face&&Math.abs(x-prev.x)>1)face.setAttribute('transform',x<prev.x?'matrix(-1 0 0 1 9 0)':'');
   el.style.transition=`transform ${dur}s linear`;el.classList.add('walk');set();
   el._t=setTimeout(()=>el.classList.remove('walk'),dur*1000);return}
- const P0=parseInt(prev.f),P1=parseInt(f);
- if(P0&&P1){// walk via the stairs: living room ↔ middle floor ↔ top floor (the roof has no stairs, so it fades)
-  const W=[[175,168],[201,124],[196,112],[157,76],[150,68]],E={3:0,2:2,1:4},lo=Math.min(E[P0],E[P1]),hi=Math.max(E[P0],E[P1]);
-  let pts=P0===P1?[]:W.slice(lo,hi+1);if(P0<P1)pts=pts.reverse();
-  const st=pts.map(q=>['w',...q]);if(f.length>1)st.push(['w',x,floorY(a.room,x)],['j',x,y]);else st.push(['w',x,y]);el._travel=true;return climb(el,prev,st)}
+ if(prev.f===f){const face=el.querySelector('.face'),d=Math.hypot(x-prev.x,y-prev.y),dur=Math.max(.35,d/16);// on the roof
+  if(face&&Math.abs(x-prev.x)>1)face.setAttribute('transform',x<prev.x?'matrix(-1 0 0 1 9 0)':'');
+  el.style.transition=`transform ${dur}s linear`;el.classList.add('walk');set();
+  el._t=setTimeout(()=>el.classList.remove('walk'),dur*1000);return}
+ // the roof has no stairs, so going up or down fades
  el.style.transition='opacity .25s';el.style.opacity=0;
  el._t=setTimeout(()=>{el.style.transition='none';set();void el.getBoundingClientRect();el.style.transition='opacity .25s';el.style.opacity=1},270);
 }
 function climb(el,from,st){let cx=from.x,cy=from.y;try{const m=new DOMMatrix(getComputedStyle(el).transform);if(m.e||m.f){cx=m.e;cy=m.f}}catch(e){}el.style.transition='none';el.style.transform=`translate(${cx}px,${cy}px)`;void el.getBoundingClientRect();const face=()=>el.querySelector('.face');el._climb=true;
- const next=i=>{if(i>=st.length){el.classList.remove('walk');el._climb=false;if(el._travel){el._travel=false;renderAvatars()}return}const [k,x,y]=st[i];
+ const next=i=>{if(i>=st.length){el.classList.remove('walk');el._climb=false;if(el._travel||el._queued){el._travel=false;el._queued=false;renderAvatars()}return}const [k,x,y]=st[i];
   if(k==='w'){const d=Math.hypot(x-cx,y-cy);if(d<.5){el._t=setTimeout(()=>next(i+1),0);return}const dur=Math.max(.2,d/28);const fc=face();if(fc&&Math.abs(x-cx)>1)fc.setAttribute('transform',x<cx?'matrix(-1 0 0 1 9 0)':'');
    el.style.transition=`transform ${dur}s linear`;el.classList.add('walk');el.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;el._t=setTimeout(()=>next(i+1),dur*1000);return}
   el.classList.remove('walk');el.style.transition='opacity .2s';el.style.opacity=0;
