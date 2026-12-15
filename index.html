@@ -1267,7 +1267,7 @@ function gate(kind,note){const g=$('#auth');$('#outb').hidden=!(kind==='outsider
  else g.innerHTML=''}
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginf')return;e.preventDefault();e.stopImmediatePropagation();const em=String($('#l-email').value).trim();UI.email=em;const b=$('#l-go');b.disabled=true;
  const {error}=await LIVE.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
- if(error){gate('login',`<span class="err">${esc(error.message)}</span>`)}else gate('login',`Check ${esc(em)} for a sign-in link. You can close this tab and open the link on this device.`)},true);
+ if(error){const rl=/rate limit|too many/i.test(error.message);gate('login',`<span class="err">${rl?'Too many sign-in emails were sent recently. Please wait about an hour and try again, or ask your host to set up their own email sender in Supabase.':esc(error.message)}</span>`)}else gate('login',`Check ${esc(em)} for a sign-in link. You can close this tab and open the link on this device.`)},true);
 
 async function boot(){S=baseState();
  if(!CFG.url||!CFG.key||!window.supabase){gate('setup');return}
