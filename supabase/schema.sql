@@ -1,7 +1,7 @@
 -- Clubhouse: run this once in Supabase → SQL Editor → New query → Run.
 -- Safe to re-run: it only creates what is missing and replaces functions.
 
--- 1. Who may join. Add your Kakis' emails at the bottom of this file.
+-- 1. Who may play. Filled in automatically when someone joins with the club password (section 7).
 create table if not exists public.members (
   email text primary key
 );
@@ -136,7 +136,34 @@ revoke all on public.players, public.house, public.feed from anon;
 create or replace function public.ping() returns int language sql stable as $$ select 1 $$;
 grant execute on function public.ping() to anon, authenticated;
 
--- 7. Live updates.
+-- 7. The club password. New Kakis enter it once when they create their account.
+--    Only a fingerprint (hash) of it is stored. Set or change it at the bottom of this file.
+create table if not exists public.club_secret (
+  id int primary key default 1 check (id = 1),
+  code_hash text not null
+);
+alter table public.club_secret enable row level security;
+revoke all on public.club_secret from anon, authenticated;
+
+create or replace function public.check_club(code text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.club_secret
+                 where code_hash = encode(sha256(convert_to(coalesce(code, ''), 'UTF8')), 'hex'));
+$$;
+
+create or replace function public.join_club(code text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or coalesce(auth.jwt() ->> 'email', '') = '' or not public.check_club(code) then
+    return false;
+  end if;
+  insert into public.members (email) values (lower(auth.jwt() ->> 'email')) on conflict do nothing;
+  return true;
+end $$;
+grant execute on function public.check_club(text) to anon, authenticated;
+grant execute on function public.join_club(text) to authenticated;
+
+-- 8. Live updates.
 do $$ begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     begin alter publication supabase_realtime add table public.players; exception when duplicate_object then null; end;
@@ -145,11 +172,9 @@ do $$ begin
   end if;
 end $$;
 
--- 8. Your Kakis. Replace these with the 5 real email addresses, then run the file.
-insert into public.members (email) values
-  ('you@example.com'),
-  ('friend1@example.com'),
-  ('friend2@example.com'),
-  ('friend3@example.com'),
-  ('friend4@example.com')
-on conflict do nothing;
+-- 9. Set the club password: replace CHANGE-ME below with the password you'll share
+--    with the Kakis, then run the file. To change it later, edit and run just this statement.
+--    Don't commit your real password to GitHub; only type it here in Supabase.
+insert into public.club_secret (id, code_hash)
+values (1, encode(sha256(convert_to('CHANGE-ME', 'UTF8')), 'hex'))
+on conflict (id) do update set code_hash = excluded.code_hash;

@@ -1118,6 +1118,7 @@ const ACT={
   if(k==='walk'){const a=AV.me;m.act='walk';m.sit=null;if(a)m.loc={room:a.room,x:Math.round(a.seat?a.seat.x:a.x)};save();renderAvatars();renderMe();return}
   if(k==='sit'){const sp=seatsIn(hereOf()).find(x=>!takenBy(x,'me'));if(!sp){toast('Every seat here is taken');return}sitOn(sp.slot,sp.i);return}
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
+ authmode:b=>{UI.authMode=b.dataset.m;gate('login')},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
  pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast(['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'][Math.floor(Math.random()*4)])},
  climbwall:()=>{if(!UI.placing)rideWall()},
@@ -1259,15 +1260,36 @@ function checkCh(){if(S.ch&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone
 /* sign-in */
 function gate(kind,note){const g=$('#auth');$('#outb').hidden=!(kind==='outsider');
  if(kind==='setup')g.innerHTML=`<div class="onb card"><h2>Almost ready</h2><p>This copy of the Clubhouse isn't connected to its database yet. The host needs to put the Supabase project URL and publishable key in <code>config.js</code>.</p></div>`;
- else if(kind==='login')g.innerHTML=`<form class="onb card" id="loginf"><h2>Welcome to the Clubhouse</h2><p>Sign in with the email your host added to the Kakis list. We'll email you a link, with no password needed.</p>
+ else if(kind==='login'){const nw=UI.authMode==='new';g.innerHTML=`<form class="onb card" id="loginf"><h2>Welcome to the Clubhouse</h2>
+  <div class="seg" role="group" aria-label="Sign in or join"><button type="button" class="${nw?'':'on'}" aria-pressed="${!nw}" data-act="authmode" data-m="in">I'm a Kaki</button><button type="button" class="${nw?'on':''}" aria-pressed="${nw}" data-act="authmode" data-m="new">Join the Clubhouse</button></div>
+  <p>${nw?'First time here? Enter the club password your host shared, then your email and a password of your own. You\'ll use those two to sign in from now on.':'Sign in with your email and your own password.'}</p>
+  ${nw?`<label for="l-club">Club password</label><input id="l-club" type="password" autocomplete="off" required value="${esc(UI.club||'')}">`:''}
   <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(UI.email||'')}">
-  <small id="l-msg">${note||''}</small><button type="submit" id="l-go">Email me a sign-in link</button></form>`;
- else if(kind==='outsider')g.innerHTML=`<div class="onb card"><h2>You're not on the list yet</h2><p>${esc(LIVE.email)} isn't one of the Kakis for this Clubhouse. Ask the host to add your email, then sign in again.</p><button data-act="signout">Sign out</button></div>`;
+  <label for="l-pw">${nw?'Choose your password':'Your password'}</label><input id="l-pw" type="password" autocomplete="${nw?'new-password':'current-password'}" required minlength="6">
+  ${nw?'<small>At least 6 characters. Only you need to know this one.</small>':''}
+  <small id="l-msg">${note||''}</small><button type="submit" id="l-go">${nw?'Join the Clubhouse':'Sign in'}</button></form>`;
+  const f=$(nw?'#l-club':(UI.email?'#l-pw':'#l-email'));if(f)f.focus()}
+ else if(kind==='outsider')g.innerHTML=`<form class="onb card" id="joinf"><h2>One more step</h2><p>You're signed in as ${esc(LIVE.email)}. Enter the club password your host shared to move in.</p>
+  <label for="j-club">Club password</label><input id="j-club" type="password" autocomplete="off" required><small id="j-msg">${note||''}</small>
+  <button type="submit">Join the Clubhouse</button><button type="button" class="sec" data-act="signout" style="margin-top:8px">Sign out</button></form>`;
  else if(kind==='error')g.innerHTML=`<div class="onb card"><h2>Can't reach the Clubhouse</h2><p>${esc(note||'Check your connection and try again.')}</p><button onclick="location.reload()">Try again</button></div>`;
  else g.innerHTML=''}
-document.addEventListener('submit',async e=>{if(e.target.id!=='loginf')return;e.preventDefault();e.stopImmediatePropagation();const em=String($('#l-email').value).trim();UI.email=em;const b=$('#l-go');b.disabled=true;
- const {error}=await LIVE.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
- if(error){const rl=/rate limit|too many/i.test(error.message);gate('login',`<span class="err">${rl?'Too many sign-in emails were sent recently. Please wait about an hour and try again, or ask your host to set up their own email sender in Supabase.':esc(error.message)}</span>`)}else gate('login',`Check ${esc(em)} for a sign-in link. You can close this tab and open the link on this device.`)},true);
+const authMsg=(id,t)=>{const m=$(id);if(m)m.innerHTML=`<span class="err">${t}</span>`};
+const authErr=m=>/invalid login/i.test(m)?'That email and password don\'t match. New here? Choose "Join the Clubhouse".':/already registered|already exists/i.test(m)?'That email already has an account. Choose "I\'m a Kaki" to sign in.':/rate limit|too many/i.test(m)?'Too many tries just now. Wait a few minutes and try again.':/password/i.test(m)&&/6|short|weak/i.test(m)?'Pick a password with at least 6 characters.':esc(m);
+document.addEventListener('submit',async e=>{const id=e.target.id;if(id!=='loginf'&&id!=='joinf')return;e.preventDefault();e.stopImmediatePropagation();
+ const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;const done=()=>{btn.disabled=false};
+ if(id==='joinf'){const code=$('#j-club').value;const {data,error}=await LIVE.sb.rpc('join_club',{code});if(error){authMsg('#j-msg',esc(error.message));return done()}
+  if(!data){authMsg('#j-msg','That club password isn\'t right. Check with your host.');return done()}location.reload();return}
+ const em=String($('#l-email').value).trim().toLowerCase(),pw=$('#l-pw').value;UI.email=em;
+ if(UI.authMode==='new'){const code=$('#l-club').value;UI.club=code;
+  const ok=await LIVE.sb.rpc('check_club',{code});if(ok.error){authMsg('#l-msg',esc(ok.error.message));return done()}
+  if(!ok.data){authMsg('#l-msg','That club password isn\'t right. Check with your host.');return done()}
+  const {data,error}=await LIVE.sb.auth.signUp({email:em,password:pw});if(error){authMsg('#l-msg',authErr(error.message));return done()}
+  if(!data.session){authMsg('#l-msg','Your account was made, but Supabase is still set to confirm emails. Host: turn off "Confirm email" under Authentication → Sign In / Providers → Email.');return done()}
+  LIVE.joining=true;const j=await LIVE.sb.rpc('join_club',{code});if(j.error||!j.data){authMsg('#l-msg','Could not join: '+esc(j.error?j.error.message:'club password not accepted'));return done()}
+  location.reload();return}
+ const {error}=await LIVE.sb.auth.signInWithPassword({email:em,password:pw});if(error){authMsg('#l-msg',authErr(error.message));return done()}
+ location.reload()},true);
 
 async function boot(){S=baseState();
  if(!CFG.url||!CFG.key||!window.supabase){gate('setup');return}
@@ -1275,7 +1297,7 @@ async function boot(){S=baseState();
  LIVE.sb=window.supabase.createClient(CFG.url,CFG.key,opts);let user=null;
  if(CFG.testJwt){const p=JSON.parse(atob(CFG.testJwt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));user={id:p.sub,email:p.email}}
  else{const {data}=await LIVE.sb.auth.getSession();user=data.session&&data.session.user;
-  LIVE.sb.auth.onAuthStateChange((ev)=>{if((ev==='SIGNED_IN'&&!LIVE.uid)||ev==='SIGNED_OUT')setTimeout(()=>location.reload(),50)})}
+  LIVE.sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'&&LIVE.uid)setTimeout(()=>location.reload(),50)})}
  if(!user){gate('login');return}
  LIVE.uid=user.id;LIVE.email=user.email||'';
  const mem=await LIVE.sb.rpc('is_member');if(mem.error){gate('error',mem.error.message);return}if(!mem.data){gate('outsider');return}

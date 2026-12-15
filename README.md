@@ -7,7 +7,7 @@ Kaki's Terrace on the roof.
 It runs entirely on free tiers:
 
 - **GitHub Pages** hosts the app (this repo).
-- **Supabase** handles sign-in (emailed magic links), the shared database and live updates.
+- **Supabase** handles sign-in (a shared club password, then each Kaki's own email + password), the shared database and live updates.
 
 ## Set it up (about 15 minutes, once)
 
@@ -15,9 +15,12 @@ It runs entirely on free tiers:
 
 1. Sign up at [supabase.com](https://supabase.com) and create a new project (Free plan).
    Pick the region closest to most of the Kakis, e.g. Singapore.
-2. Open **SQL Editor → New query**. Paste in `supabase/schema.sql`.
-3. At the bottom of that file, replace the five example emails with the real ones.
+2. Open **SQL Editor → New query** and paste in `supabase/schema.sql`.
+3. At the bottom, replace `CHANGE-ME` with the club password you'll share with the Kakis.
+   Only type it in Supabase; don't commit it here.
 4. Click **Run**. You can run it again later; it only adds what's missing.
+5. Go to **Authentication → Sign In / Providers → Email**. Keep **Email** enabled, turn
+   **off** "Confirm email", and save. Joining then needs no emails at all.
 
 ### 2. Connect the app to it
 
@@ -34,33 +37,26 @@ It runs entirely on free tiers:
    branch `main`, folder `/ (root)`. Save.
 2. After a minute the app is live at `https://<your-github-name>.github.io/<repo-name>/`.
 
-### 4. Tell Supabase where the app lives
+### 4. Invite the Kakis
 
-In Supabase, open **Authentication → URL Configuration**:
+Send them the app link and the club password. Each Kaki:
 
-- **Site URL:** your Pages address from step 3
-- **Redirect URLs:** add the same address
-
-Without this, the sign-in links in emails point to the wrong place.
-
-### 5. Invite the Kakis
-
-Send them the Pages link. Each Kaki:
-
-1. Enters their email.
-2. Taps the sign-in link from their inbox, on the same device.
+1. Taps **Join the Clubhouse**.
+2. Enters the club password, their email and a password of their own.
 3. Picks a username and claims a room (first come, first served).
 
+After that, they sign in with their email and own password on any device.
 On a phone, "Add to Home Screen" makes it feel like an app.
 
 ## Good to know
 
-- **Adding someone later:** in Supabase SQL Editor run
-  `insert into members (email) values ('new@example.com');`
-- **Sign-in email limit:** Supabase's built-in email sender allows only a few emails per
-  hour. That's fine for five people who stay signed in. If you hit the limit, wait an
-  hour, or add your own SMTP (e.g. a free Resend or Brevo account) under
-  **Authentication → Emails → SMTP Settings**.
+- **Adding someone later:** send them the link and the club password.
+- **Changing the club password:** edit and run only the last statement of `schema.sql`.
+  People who already joined aren't affected.
+- **Forgotten password:** in Supabase, open **SQL Editor** and run
+  `update auth.users set encrypted_password = extensions.crypt('their-new-password', extensions.gen_salt('bf')) where email = 'their@email.com';`
+  Then tell them their new password.
+- **Removing someone:** delete them under **Authentication → Users**.
 - **Pausing:** free Supabase projects pause after a week without use. The
   `Keep Supabase awake` GitHub Action pings it daily once `config.js` is filled in.
 - **Steps and workouts** are entered by hand for now. Automatic sync from Strava and
@@ -77,5 +73,6 @@ On a phone, "Add to Home Screen" makes it feel like an app.
   - **house:** the shared furniture, group builds and weekly challenge. Simultaneous edits
     are merged.
   - **feed:** the Kakis feed and kudos.
+  - **check_club / join_club:** check the club password. Only its hash is stored.
   - **send / give_kudos / take_inbox:** gifts, knocks and kudos Bricks go to the friend's
     inbox. Their app collects them, so nobody writes to anyone else's data.
