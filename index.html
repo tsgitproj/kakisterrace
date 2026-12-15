@@ -290,10 +290,10 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
   <h3>How points work</h3>
   <div class="grid">
     <div><h3>Daily goal</h3><p>Reach your steps goal for +10 Bricks and keep your daily streak. With the Sauna built, it saves your streak once if you miss a day.</p></div>
-    <div><h3>Workouts</h3><p>10 Bricks per session of 15 minutes or more, plus minutes × intensity (0.5, 1 or 1.5, taken from heart rate when synced). Your weekly streak adds up to +25%. Capped at 150 a day.</p></div>
+    <div><h3>Workouts</h3><p>Pick Run or Gym and enter your minutes. 10 Bricks per session of 15 minutes or more, plus 1 per minute. Your weekly streak adds up to +25%. Capped at 150 a day.</p></div>
     <div><h3>Milestones</h3><p>Personal bests earn 100 + 20 per % improved, up to 300, plus a medal for your room: gold at 10%+, silver at 4%+, bronze otherwise. It's all honour-based: log it and the Bricks land straight away.</p></div>
     <div><h3>Spending</h3><p>The shop sells decor and outfits instantly, amenities that take a day or two to build, and group builds everyone funds.</p></div>
-    <div><h3>Together</h3><p>If all the Kakis hit their weekly goal, everyone gets +100. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
+    <div><h3>Together</h3><p>If all the Kakis hit their weekly goal, everyone gets +200. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
   </div>
   <p class="note">Simulated in this demo: the four friends, Strava, and the iOS Shortcut and Fitbit syncs. In the real app these would come from a shared database and the device APIs.</p>
 </div></footer>
@@ -315,10 +315,10 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const WEEK_MIN=150,CAP=150,MAXHR=190,KEY='clubhouse-demo-v4';
 const FACT={light:.5,moderate:1,vigorous:1.5};
-const SPORT_INT={Run:'moderate',Ride:'moderate',Strength:'moderate',Yoga:'light',HIIT:'vigorous',Walk:'light',Swim:'moderate'};
+const SPORT_INT={Run:'moderate',Gym:'moderate',Ride:'moderate',Strength:'moderate',Yoga:'light',HIIT:'vigorous',Walk:'light',Swim:'moderate'};
 const SPORTS=Object.keys(SPORT_INT);
-const MET={Run:9.8,Ride:7.5,Strength:5,Yoga:2.5,HIIT:8,Walk:3.5,Swim:7},IMUL={light:.75,moderate:1,vigorous:1.3},KG=70;
-const DIST={Run:1,Walk:1,Ride:1,Swim:1},GYM={Strength:1,HIIT:1};
+const MET={Run:9.8,Gym:5,Ride:7.5,Strength:5,Yoga:2.5,HIIT:8,Walk:3.5,Swim:7},IMUL={light:.75,moderate:1,vigorous:1.3},KG=70;
+const DIST={Run:1,Walk:1,Ride:1,Swim:1},GYM={Gym:1,Strength:1,HIIT:1};
 const GROUPS=[['Running and cardio',['Run','Walk','Ride','Swim']],['Gym',['Strength','HIIT']],['Mind and body',['Yoga']]];
 const FOCUS=['Full body','Upper body','Lower body','Push','Pull','Legs','Core'];
 const hrInt=hr=>{const q=hr/MAXHR;return q<.6?'light':q<.77?'moderate':'vigorous'};
@@ -885,27 +885,14 @@ const TABS=[['cat','Shop'],['wear','Wardrobe'],['kakis','Kakis'],['stats','My st
 function renderTabs(){
  $('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="${UI.tab===k?'on':''}" data-act="tab" data-tab="${k}" aria-pressed="${UI.tab===k}">${t}</button>`).join('')}
 function recentList(){return S.me.log.length?`<ul class="list">${S.me.log.map(l=>`<li><div><b>${l.sport}${l.focus?`, ${esc(l.focus).toLowerCase()}`:''}</b>${l.min?` · ${l.min} min`:''}${l.km?` · ${l.km} km`:''}<small>${l.src} · ${ago(l.day)}${l.kcal?` · ${l.kcal} kcal`:''}${l.top?` · top set ${esc(l.top)}`:''}</small></div><span class="cost">+${l.pts} ${BK}</span></li>`).join('')}</ul>`:'<p class="empty">Nothing logged yet.</p>'}
-function pLog(){const sm=has('smoothie'),io=[['auto','Usual for this activity'],['light','Light'],['moderate','Moderate'],['vigorous','Vigorous']],sp=UI.sport,rec=sp==='Recovery';
- const dist=DIST[sp]?`<div class="two"><div><label for="w-min">Minutes</label><input id="w-min" type="number" inputmode="numeric" min="0" max="600" value="${esc(UI.min)}"></div>
-  <div><label for="w-km">Distance in km</label><input id="w-km" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${sp==='Swim'?'e.g. 1.5':'e.g. 5'}" value="${esc(UI.dkm)}"></div></div>`:'';
- const gym=GYM[sp]?`<div class="two"><div><label for="w-min">Minutes</label><input id="w-min" type="number" inputmode="numeric" min="0" max="600" value="${esc(UI.min)}"></div>
-  <div><label for="w-focus">Focus</label><select id="w-focus">${FOCUS.map(f=>`<option ${UI.focus===f?'selected':''}>${f}</option>`).join('')}</select></div></div>
-  ${sp==='Strength'?`<div class="three"><div><label for="w-lift">Top set (optional)</label><select id="w-lift"><option value="">None</option>${LIFTS.map(l=>`<option ${UI.lift===l?'selected':''}>${l}</option>`).join('')}</select></div>
-  <div><label for="w-tw">Kg</label><input id="w-tw" type="number" inputmode="decimal" min="0" value="${esc(UI.tw)}"></div><div><label for="w-tr">Reps</label><input id="w-tr" type="number" inputmode="numeric" min="1" value="${esc(UI.tr)}"></div></div>
-  <p class="hint">Beat your best on a big lift and the medal goes straight on your rack.</p>`:''}`:'';
- const other=!DIST[sp]&&!GYM[sp]&&!rec?`<label for="w-min">Minutes</label><input id="w-min" type="number" inputmode="numeric" min="0" max="600" value="${esc(UI.min)}">`:'';
+function pLog(){const sm=has('smoothie');if(!['Run','Gym','Recovery'].includes(UI.sport))UI.sport='Run';const sp=UI.sport,rec=sp==='Recovery';
  return `<div class="cols"><form id="wf" class="card"><h3>Log a workout</h3>
-  <label for="w-sport">Activity</label><select id="w-sport">${GROUPS.map(([g,L])=>`<optgroup label="${g}">${L.map(s=>`<option ${sp===s?'selected':''}>${s}</option>`).join('')}</optgroup>`).join('')}${sm?`<option value="Recovery" ${rec?'selected':''}>Recovery day (Smoothie bar perk)</option>`:''}</select>
-  ${dist}${gym}${other}
-  ${rec?'':`<div class="two"><div><label for="w-hr">Average heart rate</label><input id="w-hr" type="number" inputmode="numeric" min="60" max="220" placeholder="Optional" value="${esc(UI.hr)}"></div>
-  <div><label for="w-kcal">Calories burnt</label><input id="w-kcal" type="number" inputmode="numeric" min="0" max="5000" value="${esc(UI.kcal)}"></div></div>
-  <p class="hint">Copy calories from your watch, or leave it blank for an estimate.</p>
-  <label for="w-int">Intensity</label><select id="w-int">${io.map(([v,t])=>`<option value="${v}" ${UI.int===v?'selected':''}>${t}</option>`).join('')}</select>`}
+  <div class="seg" role="group" aria-label="Activity">${[['Run','Run'],['Gym','Gym'],...(sm?[['Recovery','Recovery day']]:[])].map(([v,t])=>`<button type="button" class="${sp===v?'on':''}" aria-pressed="${sp===v}" data-act="sport" data-s="${v}">${t}</button>`).join('')}</div>
+  ${rec?'':`<label for="w-min">Minutes</label><input id="w-min" type="number" inputmode="numeric" min="0" max="600" value="${esc(UI.min)}">`}
   <div id="w-prev" class="prev" aria-live="polite"></div>
   <button type="submit">Log workout</button></form>
  <div class="card"><h3>Today's steps</h3><form id="stf" class="say"><label class="sr" for="st-n">Steps so far today</label><input id="st-n" type="number" inputmode="numeric" min="0" max="100000" placeholder="${S.me.steps?S.me.steps.toLocaleString()+' so far':'Steps from your phone or watch'}"><button type="submit">Save</button></form>
-  <p class="hint">Copy today's total from your phone or watch, or let your iPhone send it for you.</p>
-  <div class="hsync"><div><b>iPhone and Apple Watch</b><small>Send steps and workouts from Apple Health every evening</small></div><button class="sec" data-act="hsetup">Set up iPhone sync</button></div>
+  <p class="hint">Copy today's total from your phone or watch.</p>
   <h3>Your recent workouts</h3>${recentList()}</div></div>`}
 function wPrev(){const el=$('#w-prev');if(!el)return;const sp=UI.sport,s=score(sp,+UI.min,+UI.hr||0,UI.int);let info='';
  if(sp!=='Recovery'){const est=estKcal(sp,+UI.min,UI.int,+UI.hr||0,DIST[sp]?+UI.dkm:0),k=$('#w-kcal');if(k)k.placeholder=est?`About ${est}`:'Optional';
@@ -1004,7 +991,7 @@ function fCard(f){const md=mood(f),tot=sum(f.mins);
  <button ${f.knocked?'disabled':''} class="${md==='bed'||md==='sleepy'?'':'sec'}" data-act="knock" data-id="${f.id}">${f.knocked?'Knocked today':'Knock on the door'}</button></div>`}
 function feedList(){return S.feed.slice(0,20).map((f,i)=>`<li><span><b>${nm(f.who)}</b> ${esc(f.t)}${f.p?` <span class="cost">+${f.p} ${BK}</span>`:''}<small>${ago(f.d)}</small></span>${f.who!=='me'?`<button class="sec" data-act="kudos" data-i="${i}" ${f.k||!f.fid||S.me.kudos>=5?'disabled':''}>${f.k?'Kudos sent':'Give kudos (+2)'}</button>`:''}</li>`).join('')}
 function pCrew(){const P=players(),hit=P.filter(p=>p.sessions>=p.goal).length;
- return `<div class="card coop"><div><h3>Co-op bonus: ${hit} of ${P.length} have hit their weekly goal</h3><p>If everyone gets there by Sunday, all ${P.length} of you get +100 Bricks.</p></div><div class="pips">${P.map(p=>`<span class="pip ${p.sessions>=p.goal?'on':''}" title="${p.name}">${p.name[0]}</span>`).join('')}</div></div>
+ return `<div class="card coop"><div><h3>Kakis bonus: ${hit} of ${P.length} have hit their weekly goal.</h3><p>If everyone gets there by Sunday, all of you get +200 Bricks.</p></div><div class="pips">${P.map(p=>`<span class="pip ${p.sessions>=p.goal?'on':''}" title="${p.name}">${p.name[0]}</span>`).join('')}</div></div>
  <div class="card ch"><h3>${S.ch.t}</h3><div class="bar big"><i style="width:${Math.min(100,S.ch.p/S.ch.g*100)}%"></i></div><p class="px">${S.ch.p.toFixed(1)} of ${S.ch.g} km · reward +50 Bricks each</p></div>
  <div class="grid">${AF().map(fCard).join('')}</div>${S.friends.some(f=>!f.room)?`<p class="small">Not moved in yet: ${S.friends.filter(f=>!f.room).map(f=>f.name).join(', ')}</p>`:''}
  <div class="card" style="margin-top:14px"><h3>Kakis feed</h3><ul class="feed">${feedList()}</ul></div>`}
@@ -1037,7 +1024,7 @@ function renderAll(){unlimUI();renderOnb();drawHouse();drawClocks();drawHit();dr
 
 /* ---------- day cycle ---------- */
 function settle(){const P=players(),m=S.me;
- if(P.every(p=>p.sessions>=p.goal)){earn(100);feed('me','and all the Kakis hit their weekly goals: +100 Bricks each',100);toast(`Co-op bonus! Everyone hit their goal: +100 ${BK}`)}
+ if(P.every(p=>p.sessions>=p.goal)){earn(200);feed('me','and all the Kakis hit their weekly goals: +200 Bricks each',200);toast(`Kakis bonus! Everyone hit their goal: +200 ${BK}`)}
  m.weekStreak=m.sessions>=m.goal?m.weekStreak+1:0;P.forEach(p=>p.sessions=0);m.recovery=false;S.week=isoWeek(dateOf(S.dayNum));if(S.week%4===0)m.freezeUsed=false;
  const c=pick(CHS);S.ch={t:c.t,g:c.g,p:0};toast(`New week! This week's challenge: ${c.t}`)}
 const LINES=['Who’s up for a run?','Leg day. Pray for me','New PB incoming!','Coffee after?','Rest day, no regrets','Rooftop drinks Friday?','That hill though…','5 km before work ✓','Stretch, people!','Who left the weights out?'];
@@ -1121,10 +1108,7 @@ const ACT={
   if(k==='walk'){const a=AV.me;m.act='walk';m.sit=null;if(a)m.loc={room:a.room,x:Math.round(a.seat?a.seat.x:a.x)};save();renderAvatars();renderMe();return}
   if(k==='sit'){const sp=seatsIn(hereOf()).find(x=>!takenBy(x,'me'));if(!sp){toast('Every seat here is taken');return}sitOn(sp.slot,sp.i);return}
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
- hsetup:async b=>{b.disabled=true;const {data,error}=await LIVE.sb.rpc('new_sync_token');b.disabled=false;if(error){toast('Could not make a sync code: '+esc(error.message));return}hsGuide(data)},
- hclose:()=>{$('#auth').innerHTML=''},
- hcopy:b=>{const v=b.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1200)},()=>toast('Press and hold the text to copy it'))},
- authmode:b=>{UI.authMode=b.dataset.m;gate('login')},
+ authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
  pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast(['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'][Math.floor(Math.random()*4)])},
  climbwall:()=>{if(!UI.placing)rideWall()},
@@ -1147,10 +1131,10 @@ document.addEventListener('input',e=>{const id=e.target.id;
  if(id==='m-kind'||id==='m-rd'||id==='w-sport')renderPanel();else if(id.startsWith('w-'))wPrev();else mPrev()});
 document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='sayf'){const t=String(UI.say||'').replace(/\s+/g,' ').trim();if(!t){toast('Type something short to say');return}S.me.say={t:t.slice(0,40),d:S.dayNum,ts:Date.now()};UI.say='';commit();toast('Your bubble stays up for 8 hours, or until you change it');return}
- if(e.target.id==='wf'){const sp=UI.sport,rec=sp==='Recovery',km=DIST[sp]?+UI.dkm||0:0;if(!rec&&!(+UI.min>0)){toast('Add how many minutes you trained');return}
+ if(e.target.id==='wf'){UI.hr='';UI.int='auto';UI.kcal='';UI.dkm='';UI.lift='';const sp=UI.sport,rec=sp==='Recovery',km=0;if(!rec&&!(+UI.min>0)){toast('Add how many minutes you trained');return}
   if(km<0||(+UI.kcal||0)<0){toast('Distance and calories cannot be negative');return}
   if(sp==='Run'&&km&&UI.min*60/km<150){toast('That pace is faster than a world record. Check the distance and minutes.');return}
-  const t=topEval(),ex={focus:GYM[sp]?UI.focus:'',top:t?t.label:'',pr:t&&t.better?t:null};
+  const t=topEval(),ex={focus:'',top:t?t.label:'',pr:t&&t.better?t:null};
   logWorkout(sp,rec?0:+UI.min,+UI.hr||0,UI.int,'Manual',km,+UI.kcal||0,ex);UI.kcal='';UI.dkm='';UI.tw='';UI.tr='';UI.lift='';renderPanel()}
  if(e.target.id==='stf'){const v=Math.round(+($('#st-n')||{}).value);if(!(v>=0)||v>100000){toast('Enter your step count for today');return}S.me.steps=v;checkGoal();commit();toast(`Steps saved: ${v.toLocaleString()} today`);return}
  if(e.target.id==='mf'){const x=msEval();if(!x||!x.better)return;const c={id:Date.now(),label:x.label,key:x.key,val:x.val,pts:x.pts,day:S.dayNum,tier:tierOf(x.imp,x.badge)};S.claims.unshift(c);applyClaim(c);if(x.km&&x.km>S.pbs.long){S.pbs.long=x.km;toast(`That's also your longest run: ${x.km} km`)}commit()}});
@@ -1245,7 +1229,7 @@ async function takeInbox(){if(LIVE.inboxBusy)return [];LIVE.inboxBusy=true;const
    else if(x.kind==='health'){const d=dayOfTs(x.at||Date.now());if(d>m.day&&d<=today())msgs.push(...rollMe(d));msgs.push(...applyHealth(x,d===m.day))}});
   save();return msgs}finally{LIVE.inboxBusy=false}}
 /* Apple Health (iPhone Shortcut) */
-const HK=[[/run/i,'Run'],[/walk|hik/i,'Walk'],[/cycl|bik|ride|spin/i,'Ride'],[/swim/i,'Swim'],[/yoga|pilates|flexib|mind|stretch|tai ?chi/i,'Yoga'],[/hiit|interval|high.?intensity|cross|box|dance|cardio|row|elliptical|stair/i,'HIIT'],[/strength|weight|functional|core/i,'Strength']];
+const HK=[[/run/i,'Run'],[/walk|hik/i,'Walk']];
 function parseDur(t){t=String(t||'').trim().toLowerCase().replace(',','.');let m;
  if((m=t.match(/^(\d+):(\d{1,2}):(\d{1,2})$/)))return +m[1]*60+ +m[2]+ +m[3]/60;
  if((m=t.match(/^(\d+):(\d{1,2})$/)))return +m[1]+ +m[2]/60;
@@ -1256,7 +1240,7 @@ function applyHealth(x,sameDay){const m=S.me;m.synced=m.synced||[];let n=0;const
  if(sameDay&&st>m.steps){m.steps=st;checkGoal()}
  String(x.workouts||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,10).forEach(l=>{const f=l.split(/\s*[;|\t]\s*/),id=(f[2]||'')+'|'+(f[0]||'');
   if(m.synced.includes(id))return;const min=Math.round(parseDur(f[1]));if(!(min>=1&&min<=600))return;
-  const sp=(HK.find(([r])=>r.test(f[0]||''))||[0,'Walk'])[1],km=DIST[sp]?Math.round(parseKm(f[3])*100)/100:0;
+  const sp=(HK.find(([r])=>r.test(f[0]||''))||[0,'Gym'])[1],km=DIST[sp]?Math.round(parseKm(f[3])*100)/100:0;
   m.synced.push(id);m.synced=m.synced.slice(-60);logWorkout(sp,min,0,'auto','Apple Health',km,0);n++});
  return st||n?[`Synced from Apple Health: ${[sameDay&&st?st.toLocaleString()+' steps':'',n?n+' workout'+(n>1?'s':''):''].filter(Boolean).join(' and ')||'nothing new'}`]:[]}
 function answerKnocks(){const m=S.me,K=(m.knocks||[]).filter(k=>k.day>=S.dayNum-1);if(!K.length)return;const from=[...new Set(K.map(k=>k.from))];m.knocks=[];
@@ -1273,7 +1257,7 @@ function rollMe(d=today()){const m=S.me,wk=isoWeek(dateOfDay(d)),msgs=[];if(!m.d
   S.items.filter(i=>i.ready&&C[i.id]&&C[i.id].build&&i.ready>d-gap&&i.ready<=d&&i.by==='You').forEach(i=>msgs.push(`The ${C[i.id].name} is built! ${C[i.id].perk||''}`))}
  if(m.week!==wk){const prev=m.week;m.weeks=m.weeks||{};m.weeks[prev]=m.sessions;
   const P=players(),hit=p=>p.id==='me'?m.sessions>=m.goal:((p.weeks||{})[prev]??(p.wk===prev?p.rs:0))>=p.goal;
-  if(P.length>1&&P.every(hit)){earn(100);feed('me','and all the Kakis hit their weekly goals: +100 Bricks each',100);msgs.push(`Co-op bonus! Everyone hit their goal last week: +100 ${BK}`)}
+  if(P.length>1&&P.every(hit)){earn(200);feed('me','and all the Kakis hit their weekly goals: +200 Bricks each',200);msgs.push(`Kakis bonus! Everyone hit their goal last week: +200 ${BK}`)}
   m.weekStreak=m.sessions>=m.goal?m.weekStreak+1:0;m.sessions=0;m.recovery=false;if(wk%4===0)m.freezeUsed=false;m.week=wk;
   Object.keys(m.weeks).sort((a,b)=>b-a).slice(8).forEach(k=>delete m.weeks[k])}
  return msgs}
@@ -1281,25 +1265,6 @@ function ensureCh(){if(S.ch&&S.ch.week===S.week)return;const fresh=!S.ch,c=pick(
 function checkCh(){if(S.ch&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone=S.ch.week;earn(50);toast(`The Kakis finished the weekly challenge: +50 ${BK} each`);save()}}
 
 /* sign-in */
-function hsGuide(tok){const url=CFG.url+'/rest/v1/rpc/health_sync',cp=(l,v)=>`<div class="cp"><span>${l}</span><code>${esc(v)}</code><button type="button" class="sec" data-act="hcopy" data-v="${esc(v)}">Copy</button></div>`;
- $('#auth').innerHTML=`<div class="onb card hs"><h2>iPhone sync</h2><p>Do this on your iPhone, in the <b>Shortcuts</b> app. It takes about 5 minutes, once. Keep this page open so you can copy from it.</p>
- ${cp('Address',url)}${cp('apikey',CFG.key)}${cp('Your sync code',tok)}
- <p class="small">Your sync code is personal, so don't share it. Making a new one stops the old one working.</p>
- <ol class="steps">
- <li>In Shortcuts, tap <b>+</b> to make a new shortcut and name it <b>Clubhouse sync</b>.</li>
- <li>Add <b>Find Health Samples</b>. Set <i>Type</i> to <b>Steps</b>, add the filter <i>Start Date is Today</i>, set <i>Group By</i> to <b>Day</b> and <i>Limit</i> to 1.</li>
- <li>Add <b>Get Details of Health Samples</b> and choose <b>Value</b>. That's today's steps.</li>
- <li>Add another <b>Find Health Samples</b>. Set <i>Type</i> to <b>Workouts</b> and add the filter <i>Start Date is Today</i>.</li>
- <li>Add <b>Repeat with Each</b>, using those workout samples. Inside the repeat, add a <b>Text</b> action. In it, insert <i>Repeat Item</i> and tap it to pick <b>Type</b>, then type <b>;</b>, insert <i>Repeat Item → Duration</i>, type <b>;</b>, then insert <i>Repeat Item → Start Date</i>.</li>
- <li>After <i>End Repeat</i>, add <b>Combine Text</b>: <i>Repeat Results</i>, combined with <b>New Lines</b>.</li>
- <li>Add <b>Get Contents of URL</b>, paste the <b>Address</b>, then tap <i>Show More</i>:
-  <ul><li><i>Method</i>: <b>POST</b></li><li><i>Headers</i>: add <b>apikey</b> with the apikey value above</li>
-  <li><i>Request Body</i>: <b>JSON</b>, with three <b>Text</b> fields: <b>token</b> = your sync code, <b>steps</b> = the <i>Details of Health Samples</i> from step 3, <b>workouts</b> = the <i>Combined Text</i> from step 6</li></ul></li>
- <li>Tap ▶ to run it. Allow access to Health when asked. It should say <b>Synced to the Clubhouse</b>.</li>
- <li>To run it every evening: go to <b>Automation → + → Time of Day</b>, pick 9:00 PM and <b>Daily</b>, choose <b>Run Immediately</b>, then pick <b>Clubhouse sync</b>.</li>
- </ol>
- <p class="small">Synced steps and workouts show up next time you open the Clubhouse. If you also logged a workout by hand, it'll count twice, so pick one way per workout.</p>
- <button data-act="hclose">Done</button></div>`;$('#auth').scrollTop=0}
 function gate(kind,note){const g=$('#auth');$('#outb').hidden=!(kind==='outsider');
  if(kind==='setup')g.innerHTML=`<div class="onb card"><h2>Almost ready</h2><p>This copy of the Clubhouse isn't connected to its database yet. The host needs to put the Supabase project URL and publishable key in <code>config.js</code>.</p></div>`;
  else if(kind==='login'){const nw=UI.authMode==='new';g.innerHTML=`<form class="onb card" id="loginf"><h2>Welcome to the Clubhouse</h2>

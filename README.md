@@ -59,11 +59,7 @@ On a phone, "Add to Home Screen" makes it feel like an app.
 - **Removing someone:** delete them under **Authentication → Users**.
 - **Pausing:** free Supabase projects pause after a week without use. The
   `Keep Supabase awake` GitHub Action pings it daily once `config.js` is filled in.
-- **Apple Health sync (iPhone):** in the app, go to **Log a workout → Set up iPhone sync**.
-  It gives each Kaki a personal sync code and step-by-step instructions for an iPhone Shortcut
-  that sends steps and workouts every evening.
-- **Android:** Google's Health Connect has no web API, so Android Kakis type their steps in.
-  A Strava sync is the planned way to bring in their runs automatically.
+- **Steps and workouts** are typed in by each Kaki: pick Run or Gym and enter the minutes.
 
 ## How it's built
 
@@ -75,7 +71,7 @@ On a phone, "Add to Home Screen" makes it feel like an app.
   - **house:** the shared furniture, group builds and weekly challenge. Simultaneous edits
     are merged.
   - **feed:** the Kakis feed and kudos.
-  - **new_sync_token / health_sync:** the iPhone sync. Only a hash of each sync code is stored.
+  - **new_sync_token / health_sync:** an iPhone sync that is switched off in the app. Unused.
   - **check_club / join_club:** check the club password. Only its hash is stored.
   - **send / give_kudos / take_inbox:** gifts, knocks and kudos Bricks go to the friend's
     inbox. Their app collects them, so nobody writes to anyone else's data.
