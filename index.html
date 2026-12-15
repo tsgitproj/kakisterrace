@@ -289,13 +289,12 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
 <footer class="band"><div class="wrap">
   <h3>How points work</h3>
   <div class="grid">
-    <div><h3>Daily goal</h3><p>Reach your steps goal for +10 Bricks and keep your daily streak. With the Sauna built, it saves your streak once if you miss a day.</p></div>
-    <div><h3>Workouts</h3><p>Pick Run or Gym and enter your minutes. 10 Bricks per session of 15 minutes or more, plus 1 per minute. Your weekly streak adds up to +25%. Capped at 150 a day.</p></div>
-    <div><h3>Milestones</h3><p>Personal bests earn 100 + 20 per % improved, up to 300, plus a medal for your room: gold at 10%+, silver at 4%+, bronze otherwise. It's all honour-based: log it and the Bricks land straight away.</p></div>
+    <div><h3>Daily goal</h3><p>Reach 8,000 steps in a day for +10 Bricks and +1 on your daily streak. Miss a day and the streak resets, unless the Sauna is built: it saves your streak once every 4 weeks.</p></div>
+    <div><h3>Workouts</h3><p>Pick Run or Gym and enter your minutes. 15 minutes or more earns 10 Bricks plus 1 per minute; shorter sessions earn nothing. Each week in a row you hit your weekly goal (3 workouts of 15+ minutes, Monday to Sunday) adds +5%, up to +25%. Fridays are happy hour: +10%. Built extras add more: Treadmill +5% on runs, Weights rack +5% and Climbing wall +10% on gym, Hot tub +10% at weekends. Workout Bricks are capped at 150 a day.</p></div>
+    <div><h3>Milestones</h3><p>Your first PB for a lift or a run distance earns 100 Bricks and a bronze medal. Beat it later for 100 + 20 per % improved, up to 300, plus a medal for your room: gold at 10%+, silver at 4%+, bronze otherwise. It's all honour-based: log it and the Bricks land straight away.</p></div>
     <div><h3>Spending</h3><p>The shop sells decor and outfits instantly, amenities that take a day or two to build, and group builds everyone funds.</p></div>
-    <div><h3>Together</h3><p>If all the Kakis hit their weekly goal, everyone gets +200. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
+    <div><h3>Together</h3><p>If all the Kakis hit their weekly goal, everyone gets +200. Finish the weekly distance challenge together (each run counts as about 1 km per 6 minutes) for +50 each. Kudos on a Kaki's post gives them +2 Bricks, or +4 on Fridays. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
   </div>
-  <p class="note">Simulated in this demo: the four friends, Strava, and the iOS Shortcut and Fitbit syncs. In the real app these would come from a shared database and the device APIs.</p>
 </div></footer>
 <div id="onb" hidden></div>
 <div id="auth"></div>
@@ -380,10 +379,10 @@ const CAT=[
  {id:'mats',name:'Yoga corner',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:200,w:24,build:1,perk:'+5% Bricks on yoga sessions'},
  {id:'trophy',name:'Trophy wall',kind:'amenity',slot:'wall',room:'living',cost:250,w:22,build:1,perk:"Shows off the Kakis's newest medals"},
  {id:'smoothie',name:'Smoothie bar',kind:'amenity',slot:'floor',room:'living',cost:300,w:24,build:1,perk:'Unlocks Recovery day: +20 Bricks once a week'},
- {id:'rack',name:'Weights rack',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:400,w:24,build:1,perk:'+5% Bricks on strength sessions'},
+ {id:'rack',name:'Weights rack',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:400,w:24,build:1,perk:'+5% Bricks on gym sessions'},
  {id:'tread',name:'Treadmill',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:450,w:24,build:1,perk:'+5% Bricks on runs'},
  {id:'sauna',name:'Sauna',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:600,w:30,build:2,perk:'Saves your daily streak once a month'},
- {id:'climb',name:'Climbing wall',kind:'project',slot:'side',room:'living',cost:900,w:22,perk:'+10% Bricks on strength sessions for everyone'},
+ {id:'climb',name:'Climbing wall',kind:'project',slot:'side',room:'living',cost:900,w:22,perk:'+10% Bricks on gym sessions for everyone'},
  {id:'pool',name:'Infinity pool',kind:'project',lvl2:true,slot:'floor',room:'roof',only:'roof-f1',cost:800,w:40,build:2,perk:'Take a dip on the terrace, plus +5% Bricks on swims'},
  {id:'lounge',name:'Parasol lounge',kind:'project',slot:'floor',room:'roof',spot:'roof-f4',cost:700,w:34,perk:'Two poufs under a parasol on the terrace, and every kudos you give earns you +1 Brick'},
  {id:'zip',name:'Flying fox',kind:'project',slot:'zip',room:'living',cost:1200,w:22,perk:'Tap the cable to swing from the top of Kaki\'s Terrace across the house to the garden'},
@@ -830,9 +829,9 @@ function score(sport,min,hr,int){const L=[],m=S.me;
  const f=FACT[i],e=Math.round(min*f),sub=10+e;let t=sub;
  L.push(['Session base',10],[`${min} min × ${f} (${i}${how})`,e]);
  const st=Math.min(m.weekStreak*5,25);if(st){const v=Math.round(sub*st/100);L.push([`Weekly streak +${st}%`,v]);t+=v}
- if(sport==='Strength'&&has('rack')){const v=Math.round(sub*.05);L.push(['Weights rack +5%',v]);t+=v}
+ if((sport==='Gym'||sport==='Strength')&&has('rack')){const v=Math.round(sub*.05);L.push(['Weights rack +5%',v]);t+=v}
  if(sport==='Yoga'&&has('mats')){const v=Math.round(sub*.05);L.push(['Yoga corner +5%',v]);t+=v}
- if(sport==='Strength'&&has('climb')){const v=Math.round(sub*.1);L.push(['Climbing wall +10%',v]);t+=v}
+ if((sport==='Gym'||sport==='Strength')&&has('climb')){const v=Math.round(sub*.1);L.push(['Climbing wall +10%',v]);t+=v}
  if(sport==='Swim'&&has('pool')){const v=Math.round(sub*.05);L.push(['Infinity pool +5%',v]);t+=v}
  if(sport==='Run'&&has('tread')){const v=Math.round(sub*.05);L.push(['Treadmill +5%',v]);t+=v}
  if(has('tub')&&S.dow>=5){const v=Math.round(sub*.1);L.push(['Hot tub weekend +10%',v]);t+=v}
