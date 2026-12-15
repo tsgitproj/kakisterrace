@@ -642,7 +642,7 @@ function pos(el,a){const R=place(a.room);let x,y;
  if(a.pose==='bed'){x=R.x+2;y=R.top+44}else if(a.seat){x=a.seat.x;y=a.seat.y}else{x=a.x;y=floorY(a.room,a.x)}
  const prev=el._p,f=FLOOR[a.room]+(a.pose==='bed'?'b':a.seat?'s'+a.seat.slot+a.seat.i:'');if(prev&&prev.x===x&&prev.y===y&&prev.f===f)return;el._p={x,y,f};
  const set=()=>{el.style.transform=`translate(${x}px,${y}px)`};
- clearTimeout(el._t);clearTimeout(el._t2);el.classList.remove('walk');el.style.opacity=1;el._climb=false;
+ clearTimeout(el._t);clearTimeout(el._t2);el.classList.remove('walk');el.style.opacity=1;el._climb=false;el._travel=false;
  if(!prev||!$('#house').classList.contains('ready')||matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transition='none';el.style.opacity=1;set();return}
  if(prev.x===x&&prev.y===y&&prev.f===f)return;
  const face=el.querySelector('.face');
@@ -653,14 +653,14 @@ function pos(el,a){const R=place(a.room);let x,y;
  const P0=parseInt(prev.f),P1=parseInt(f);
  if(P0&&P1){// walk via the stairs: living room ↔ middle floor ↔ top floor (the roof has no stairs, so it fades)
   const W=[[175,168],[201,124],[196,112],[157,76],[150,68]],E={3:0,2:2,1:4},lo=Math.min(E[P0],E[P1]),hi=Math.max(E[P0],E[P1]);
-  let pts=W.slice(lo,hi+1);if(P0<P1)pts=pts.reverse();
-  const st=pts.map(q=>['w',...q]);st.push([f.length>1?'j':'w',x,y]);return climb(el,prev,st)}
+  let pts=P0===P1?[]:W.slice(lo,hi+1);if(P0<P1)pts=pts.reverse();
+  const st=pts.map(q=>['w',...q]);if(f.length>1)st.push(['w',x,floorY(a.room,x)],['j',x,y]);else st.push(['w',x,y]);el._travel=true;return climb(el,prev,st)}
  el.style.transition='opacity .25s';el.style.opacity=0;
  el._t=setTimeout(()=>{el.style.transition='none';set();void el.getBoundingClientRect();el.style.transition='opacity .25s';el.style.opacity=1},270);
 }
 function climb(el,from,st){let cx=from.x,cy=from.y;try{const m=new DOMMatrix(getComputedStyle(el).transform);if(m.e||m.f){cx=m.e;cy=m.f}}catch(e){}el.style.transition='none';el.style.transform=`translate(${cx}px,${cy}px)`;void el.getBoundingClientRect();const face=()=>el.querySelector('.face');el._climb=true;
- const next=i=>{if(i>=st.length){el.classList.remove('walk');el._climb=false;return}const [k,x,y]=st[i];
-  if(k==='w'){const d=Math.hypot(x-cx,y-cy),dur=Math.max(.2,d/20);const fc=face();if(fc&&Math.abs(x-cx)>1)fc.setAttribute('transform',x<cx?'matrix(-1 0 0 1 9 0)':'');
+ const next=i=>{if(i>=st.length){el.classList.remove('walk');el._climb=false;if(el._travel){el._travel=false;renderAvatars()}return}const [k,x,y]=st[i];
+  if(k==='w'){const d=Math.hypot(x-cx,y-cy);if(d<.5){el._t=setTimeout(()=>next(i+1),0);return}const dur=Math.max(.2,d/28);const fc=face();if(fc&&Math.abs(x-cx)>1)fc.setAttribute('transform',x<cx?'matrix(-1 0 0 1 9 0)':'');
    el.style.transition=`transform ${dur}s linear`;el.classList.add('walk');el.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;el._t=setTimeout(()=>next(i+1),dur*1000);return}
   el.classList.remove('walk');el.style.transition='opacity .2s';el.style.opacity=0;
   el._t=setTimeout(()=>{el.style.transition='none';el.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y;void el.getBoundingClientRect();el.style.transition='opacity .2s';el.style.opacity=1;el._t=setTimeout(()=>next(i+1),200)},220)};
@@ -673,11 +673,11 @@ const sayOf=p=>p.say&&Date.now()-(p.say.ts||0)<SAY_MS?p.say.t:'';
 function renderAvatars(){layout();const g=$('#avs');
  players().forEach(p=>{let el=g.querySelector(`[data-id="${p.id}"]`);
   if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','av');el.setAttribute('data-act','who');el.setAttribute('data-id',p.id);g.appendChild(el)}
-  const a=AV[p.id],sy=sayOf(p),k=a.pose+(a.seat?a.seat.d:'')+p.hat+p.shirt+'|'+sy;
+  const a=AV[p.id],sy=sayOf(p);pos(el,a);const PZ=el._travel?(a.mood==='bed'?'sleepy':a.mood):a.pose,k=PZ+(a.seat&&!el._travel?a.seat.d:'')+p.hat+p.shirt+'|'+sy;
   if(el.getAttribute('data-k')!==k){el.setAttribute('data-k',k);
    const ty=p.hat==='party'?-24:(p.hat==='none'||p.hat==='headband')?-18:-21;
-   el.innerHTML=`<title>${esc(dn(p))}: ${MOODS[a.mood]}${sy?` · “${esc(sy)}”`:''}</title>`+(a.pose==='swim'?`${r(1,-9,7,2,p.skin)+r(2,-14,5,5,p.skin)+r(2,-15,5,2,p.hair)+r(1,-14,1,3,p.hair)+r(3,-12,1,1,'#1d1d1d')+r(5,-12,1,1,'#1d1d1d')+r(3,-10,3,1,'#c0392b')+r(-2,-7,13,1,'#c4f3ff')+r(-1,-6,11,6,'#4bc6e6')}<text class="nm" x="4.5" y="-17">${esc(dn(p))}</text>${sy?bubble(sy,4.5,-21.5):''}`:a.pose==='bed'?`${avatarSVG(p,'lie')}<text class="nm" x="15" y="-19">${esc(dn(p))}</text>${sy?bubble(sy,15,-23):''}`:a.pose==='sitf'?`${body(p,a.mood==='bed'?'sleepy':a.mood,'front',a.seat.d)}${a.mood==='sleepy'||a.mood==='bed'?'<text class="zz" x="9" y="-15">z</text>':''}<text class="nm" x="4.5" y="${ty}">${esc(dn(p))}</text>${sy?bubble(sy,4.5,ty-4.5):''}`:a.pose==='sit'?`${avatarSVG(p,'sit')}<text class="nm" x="5.5" y="${ty-3}">${esc(dn(p))}</text>${sy?bubble(sy,5.5,ty-7.5):''}`:`<g class="face"><g class="bob">${avatarSVG(p,a.pose)}</g></g><text class="nm" x="4.5" y="${ty}">${esc(dn(p))}</text>${sy?bubble(sy,4.5,ty-4.5):''}`)}
-  pos(el,a)});
+   el.innerHTML=`<title>${esc(dn(p))}: ${MOODS[a.mood]}${sy?` · “${esc(sy)}”`:''}</title>`+(PZ==='swim'?`${r(1,-9,7,2,p.skin)+r(2,-14,5,5,p.skin)+r(2,-15,5,2,p.hair)+r(1,-14,1,3,p.hair)+r(3,-12,1,1,'#1d1d1d')+r(5,-12,1,1,'#1d1d1d')+r(3,-10,3,1,'#c0392b')+r(-2,-7,13,1,'#c4f3ff')+r(-1,-6,11,6,'#4bc6e6')}<text class="nm" x="4.5" y="-17">${esc(dn(p))}</text>${sy?bubble(sy,4.5,-21.5):''}`:PZ==='bed'?`${avatarSVG(p,'lie')}<text class="nm" x="15" y="-19">${esc(dn(p))}</text>${sy?bubble(sy,15,-23):''}`:PZ==='sitf'?`${body(p,a.mood==='bed'?'sleepy':a.mood,'front',a.seat.d)}${a.mood==='sleepy'||a.mood==='bed'?'<text class="zz" x="9" y="-15">z</text>':''}<text class="nm" x="4.5" y="${ty}">${esc(dn(p))}</text>${sy?bubble(sy,4.5,ty-4.5):''}`:PZ==='sit'?`${avatarSVG(p,'sit')}<text class="nm" x="5.5" y="${ty-3}">${esc(dn(p))}</text>${sy?bubble(sy,5.5,ty-7.5):''}`:`<g class="face"><g class="bob">${avatarSVG(p,PZ)}</g></g><text class="nm" x="4.5" y="${ty}">${esc(dn(p))}</text>${sy?bubble(sy,4.5,ty-4.5):''}`)}
+});
 }
 const CLOCKS=[['Singapore','Asia/Singapore',71],['London','Europe/London',169]];
 function zoneTime(z){const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());return [+p.find(x=>x.type==='hour').value,+p.find(x=>x.type==='minute').value]}
