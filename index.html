@@ -64,6 +64,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .walk .bob{animation:bob .32s steps(2) infinite}
 .walk .l1{animation:stp .32s steps(2) infinite}
 .walk .l2{animation:stp .32s steps(2) infinite;animation-delay:-.16s}
+#snow circle{animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(230px)}}
+.twk{animation:twk 1.6s steps(2) infinite}
+@keyframes twk{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){#snow{display:none}.twk{animation:none}}
 @keyframes bob{50%{transform:translateY(-.5px)}}
 @keyframes stp{50%{transform:translateY(-1px)}}
 /* me card */
@@ -274,7 +279,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
   <div class="stage" id="stage">
     <div id="placing" hidden></div>
     <svg id="house" viewBox="0 -24 240 222" role="img" aria-label="The Kakis' pixel-art house with rooms, furniture and everyone's housemate characters">
-      <g id="hs"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="avs"></g><g id="slots"></g>
+      <g id="hs"></g><g id="snow" pointer-events="none"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="avs"></g><g id="slots"></g>
     </svg>
     <div class="hl" id="hl"></div>
   </div>
@@ -565,6 +570,30 @@ function room(k){const R=ROOMS[k],cx=R.x+R.w/2;
  if(R.priv){s+=bed(R.x+2,R.top+44);if(ow)s+=medalRack(R,ow);else s+=r(R.x+33,R.top+16,20,9,'#ffffff99')+`<text class="rl" x="${R.x+51}" y="${R.top+22}">Free</text>`}
  return s;
 }
+/* ---------- Christmas: shown automatically from 1 December to 6 January ---------- */
+const XMAS=(()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6)})();
+function xmasDeco(){let s='';const W='#fffdf7',BAU=['#e63946','#ffd23f','#4bc6e6','#ff7a59'];
+ // snow on the ground, the garden trees and the roof
+ s+=r(0,174,240,2,W)+[[4,176,14],[30,176,10],[150,176,18],[200,176,12],[226,176,10]].map(([x,y,w])=>r(x,y,w,1,W)).join('');
+ const sd=S.items.find(i=>i.id==='climb'),side=sd&&SL[sd.slot]?sd.slot:'';
+ [[2,'side-l'],[222,'side-r']].forEach(([x,k])=>{if(side!==k)s+=`<path d="M${x-2} 133 Q${x+8} 124 ${x+18} 133 Q${x+12} 130 ${x+8} 131 Q${x+3} 130 ${x-2} 133Z" fill="${W}"/>`+`<circle cx="${x+4}" cy="129" r="2.5" fill="${W}"/><circle cx="${x+12}" cy="127" r="2" fill="${W}"/>`});
+ if(open('roof'))s+=r(24,5,192,1.5,W);else s+='<polygon points="24,22 120,-4 216,22 210,22 120,-1 30,22" fill="#fffdf7"/>';
+ // fairy-light garland along each ceiling
+ const garland=(x0,x1,y)=>{let g=`<path d="M${x0} ${y}`;for(let x=x0;x<x1;x+=12)g+=` Q${x+6} ${y+4} ${Math.min(x+12,x1)} ${y}`;g+=`" stroke="#2f7d3a" stroke-width="1.6" fill="none"/>`;
+  let i=0;for(let x=x0+6;x<x1;x+=12)g+=`<circle class="twk" style="animation-delay:${(i%3)*.5}s" cx="${x}" cy="${y+2.6}" r="1" fill="${BAU[i++%4]}"/>`;return g};
+ s+=garland(30,176,124.5)+garland(30,210,74.5)+garland(30,210,24.5);
+ // wreath on the stairs wall
+ s+='<circle cx="198" cy="86" r="5" fill="none" stroke="#2f7d3a" stroke-width="2.6"/><circle cx="198" cy="86" r="5" fill="none" stroke="#4fae5a" stroke-width="1" stroke-dasharray="1.5 1.5"/>'+[[194,83],[202,84],[198,91]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".8" fill="#e63946"/>`).join('')+r(196,80,4,2,'#e63946')+r(197.5,79,1,4,'#c1121f');
+ // Christmas tree and presents in the garden
+ const tx=72,ty=196;s+=r(tx-2,ty-4,4,4,'#6b4a2e');
+ [[0,12],[-6,10],[-11,8],[-15,5.5]].forEach(([dy,w],i)=>{s+=`<polygon points="${tx-w},${ty-4+dy} ${tx},${ty-10+dy-(i?1:0)} ${tx+w},${ty-4+dy}" fill="${i%2?'#2f7d3a':'#3a9a48'}"/>`});
+ s+=[[-6,-6],[5,-7],[-3,-11],[4,-14],[0,-17],[-8,-5],[8,-5]].map(([dx,dy],i)=>`<circle class="twk" style="animation-delay:${(i%3)*.5}s" cx="${tx+dx}" cy="${ty+dy}" r="1.1" fill="${BAU[i%4]}"/>`).join('');
+ s+=`<polygon points="${tx},${ty-27} ${tx+1.2},${ty-24.4} ${tx+3.8},${ty-24.2} ${tx+1.8},${ty-22.6} ${tx+2.4},${ty-20} ${tx},${ty-21.4} ${tx-2.4},${ty-20} ${tx-1.8},${ty-22.6} ${tx-3.8},${ty-24.2} ${tx-1.2},${ty-24.4}" fill="#ffd23f"/>`;
+ [[tx+8,8,6,'#e63946','#ffd23f'],[tx+17,6,5,'#4bc6e6','#fffdf7'],[tx-15,7,5,'#ffd23f','#e63946']].forEach(([x,w,h,c,b])=>{s+=r(x,ty-h,w,h,c)+r(x+w/2-.5,ty-h,1,h,b)+r(x,ty-h+h/2-.5,w,1,b)+r(x+w/2-1.5,ty-h-1.2,3,1.2,b)});
+ return s}
+function xmasSnow(){const g=$('#snow');if(!g||!XMAS)return;let s='';
+ for(let i=0;i<26;i++){const x=(i*37)%240,d=6+(i*7)%7,dl=-((i*13)%d),r0=.5+(i%3)*.35;s+=`<circle cx="${x}" cy="-24" r="${r0}" fill="#fff" opacity=".85" style="animation-duration:${d}s;animation-delay:${dl}s"/>`}
+ g.innerHTML=s}
 function drawHouse(){
  let s='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset="1" stop-color="#ffe2b8"/></linearGradient></defs>';
  s+=r(0,-60,240,270,'url(#sky)')+'<circle cx="208" cy="-2" r="20" fill="#fff1c9" opacity=".35"/><circle cx="208" cy="-2" r="13" fill="#fff1c9"/>';
@@ -598,6 +627,7 @@ function drawHouse(){
   s+='<line x1="181" y1="158" x2="209" y2="122" stroke="#6b4a2e" stroke-width="1"/>'+r(186,149,1,8,'#6b4a2e')+r(196,136,1,8,'#6b4a2e')}
  [...S.items].filter(it=>SL[it.slot]).sort((a,b)=>(SL[a.slot].kind==='wall'?0:1)-(SL[b.slot].kind==='wall'?0:1)).forEach(it=>{const sl=SL[it.slot],c=C[it.id];if(!open(sl.room))return;
   const bl=it.ready>S.dayNum;s+=`<g><title>${c.name}, ${bl?'under construction':'built'} by ${esc(it.by==='The crew'?'The Kakis':it.by)}</title>${bl?scaffold(sl,c):it.id==='cat'?catBed(sl.x,sl.y):SPR[it.id](sl.x,sl.y)}</g>`});
+ if(XMAS)s+=xmasDeco();
  $('#hs').innerHTML=s;
 }
 function drawSlots(){const g=$('#slots'),ban=$('#placing');
@@ -1328,7 +1358,7 @@ async function boot(){S=baseState();
  msgs.forEach((t,i)=>setTimeout(()=>toast(t),400+i*700));
  save();
  subscribe();
- setInterval(wander,3200);setInterval(catWander,2600);setInterval(drawClocks,15000);
+ xmasSnow();setInterval(wander,3200);setInterval(catWander,2600);setInterval(drawClocks,15000);
  setInterval(()=>{if(S.me.say&&!sayOf(S.me)){S.me.say=null;save();renderAvatars();renderMe()}},30000)}
 
 boot();
