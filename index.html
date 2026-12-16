@@ -279,7 +279,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
   <div class="stage" id="stage">
     <div id="placing" hidden></div>
     <svg id="house" viewBox="0 -24 240 222" role="img" aria-label="The Kakis' pixel-art house with rooms, furniture and everyone's housemate characters">
-      <g id="hs"></g><g id="snow" pointer-events="none"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="avs"></g><g id="slots"></g>
+      <g id="hs"></g><g id="snow" pointer-events="none"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="yard"></g><g id="avs"></g><g id="slots"></g>
     </svg>
     <div class="hl" id="hl"></div>
   </div>
@@ -815,6 +815,27 @@ function petMove(el,st,x,y,fade){const face=el.querySelector('.cf');
  if(fade){el.style.transition='opacity .35s';el.style.opacity=0;setTimeout(()=>{el.style.transition='none';el.style.transform=`translate(${x}px,${y}px)`;void el.getBoundingClientRect();el.style.transition='opacity .35s';el.style.opacity=1},380)}
  else{const d=Math.hypot(x-st.x,y-st.y),t=Math.max(.4,d/14);el.style.transition=`transform ${t}s linear`;el.classList.add('walk');el.style.transform=`translate(${x}px,${y}px)`;clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('walk'),t*1000)}
  st.x=x;st.y=y}
+/* ---------- garden pets: a goldendoodle and a white cat roaming the field ---------- */
+const YARD={
+ dog:{w:19,v:20,name:'Goldendoodle',x:30,y:194,svg:(x,b)=>{const W='#fffaf2',G='#ecd09a',G2='#f5e2bc',K='#2b1d16';
+  return r(x+2,b-3,2,3,W)+r(x+5,b-3,2,3,W)+r(x+10,b-3,2,3,W)+r(x+13,b-3,2,3,W)
+  +r(x+1,b-8,13,5,G)+r(x+2,b-9,11,1,G2)+r(x+3,b-4,9,1,'#fff3dc')+r(x+1,b-9,1,1,G2)+r(x+5,b-9,1,1,G)+r(x+9,b-9,1,1,G)
+  +r(x-1,b-11,2,4,G2)+r(x,b-12,1,1,W)
+  +r(x+12,b-13,6,6,W)+r(x+13,b-14,4,1,W)+r(x+11,b-12,2,5,G2)+r(x+17,b-10,2,2,W)+r(x+18,b-10,1,1,K)+r(x+15,b-11,1,1,K)+r(x+17,b-8,1,1,'#ff8fa3')}},
+ cat:{w:11,v:12,name:'Cat',x:170,y:190,svg:(x,b)=>{const W='#fbfbf8',F='#a9a9ae',D='#7d7d84';
+  return r(x+1,b-5,8,5,W)+r(x+2,b-4,6,1,'#ececea')+r(x+1,b-1,1,1,'#e2e2e0')+r(x+7,b-1,1,1,'#e2e2e0')
+  +r(x+6,b-9,5,4,W)+r(x+7,b-8,3,3,F)+r(x+6,b-10,1,1,D)+r(x+10,b-10,1,1,D)+r(x+7,b-8,1,1,'#3aa0d8')+r(x+9,b-8,1,1,'#3aa0d8')+r(x+8,b-6,1,1,'#e7a0b0')
+  +r(x,b-9,1,5,F)+r(x,b-10,1,1,D)}}};
+function initYard(){const g=$('#yard');if(!g||g.children.length)return;
+ Object.entries(YARD).forEach(([k,P])=>{const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','pet');el.setAttribute('data-act','pet');el.dataset.sp=k;
+  el.innerHTML=`<title>${P.name}. Tap to pet.</title><g class="cf">${P.svg(0,0)}</g><text class="heart" x="${P.w/2}" y="-15" fill="#ff5c8a" style="font-size:6px" text-anchor="middle">♥</text>`;
+  el.style.transform=`translate(${P.x}px,${P.y}px)`;g.appendChild(el)})}
+function yardWander(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll('#yard .pet').forEach(el=>{const P=YARD[el.dataset.sp];if(Math.random()<.45)return;
+  const x=Math.round(Math.min(238-P.w,Math.max(2,P.x+(Math.random()*2-1)*(el.dataset.sp==='dog'?60:35)))),y=184+Math.floor(Math.random()*13);
+  const d=Math.hypot(x-P.x,y-P.y);if(d<3)return;const t=d/P.v,face=el.querySelector('.cf');
+  if(face&&Math.abs(x-P.x)>1)face.setAttribute('transform',x<P.x?`matrix(-1 0 0 1 ${P.w} 0)`:'');
+  el.style.transition=`transform ${t}s linear`;el.classList.add('walk');el.style.transform=`translate(${x}px,${y}px)`;clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('walk'),t*1000);P.x=x;P.y=y})}
 function renderPets(){const g=$('#pets');if(!g)return;const cats=S.items.filter(i=>i.id==='cat'&&SL[i.slot]&&open(SL[i.slot].room)&&!(i.ready>S.dayNum)),keys=cats.map(i=>i.slot);
  [...g.children].forEach(el=>{if(!keys.includes(el.dataset.k)){el.remove();delete PETS[el.dataset.k]}});
  cats.forEach(it=>{const k=it.slot;if(g.querySelector(`[data-k="${k}"]`))return;const sl=SL[k];
@@ -1149,7 +1170,7 @@ const ACT={
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
  authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
- pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast(['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'][Math.floor(Math.random()*4)])},
+ pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast((b.dataset.sp==='dog'?['Woof!','The doodle wags its whole body.','The doodle rolls over for belly rubs.','Fluffy paws on your knees!']:b.dataset.sp==='cat'?['Purrr…','The cat blinks slowly at you.','Mrrp!','The cat weaves between your legs.']:['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'])[Math.floor(Math.random()*4)])},
  climbwall:()=>{if(!UI.placing)rideWall()},
  zip:()=>{if(!UI.placing)rideZip()},
  liebed:()=>{if(UI.placing||UI.zipping)return;const m=S.me;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe()},
@@ -1358,7 +1379,7 @@ async function boot(){S=baseState();
  msgs.forEach((t,i)=>setTimeout(()=>toast(t),400+i*700));
  save();
  subscribe();
- xmasSnow();setInterval(wander,3200);setInterval(catWander,2600);setInterval(drawClocks,15000);
+ xmasSnow();initYard();setInterval(yardWander,3000);setInterval(wander,3200);setInterval(catWander,2600);setInterval(drawClocks,15000);
  setInterval(()=>{if(S.me.say&&!sayOf(S.me)){S.me.say=null;save();renderAvatars();renderMe()}},30000)}
 
 boot();
