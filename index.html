@@ -219,7 +219,7 @@ button.rt:disabled{opacity:1}
 .hit{fill:transparent;cursor:pointer}
 .hsync{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0 14px}.hsync small{display:block;color:var(--mute)}
 .hs{max-width:640px}.hs .cp{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:6px 0}.hs .cp span{font-weight:600;font-size:14px}.hs code{font-size:12px;word-break:break-all;background:var(--soft);padding:6px 8px;border-radius:8px}.hs .cp button{min-height:36px;padding:4px 12px}.hs ol.steps{padding-left:20px}.hs ol.steps li{margin:6px 0}
-#dayc.off{background:#b3261e}
+#dayc.off{background:#b3261e}#dayc.live::before,#dayc.poll::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle;background:#7fd37a}#dayc.poll::before{background:#ffb347}
 .err{color:#b3261e}
 .synch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.synch h3{margin:0}
 .sech{font-size:20px;margin:22px 0 10px}
@@ -1263,7 +1263,8 @@ async function loadAll(){const sb=LIVE.sb;
  const [p,h,f]=await Promise.all([sb.from('players').select('id,username,room,data,inbox'),sb.from('house').select('data,version').eq('id',1).single(),sb.from('feed').select('id,who,t,pts,kudos,at').order('at',{ascending:false}).limit(40)]);
  const err=p.error||h.error||f.error;if(err)throw err;return {players:p.data||[],house:h.data,feed:f.data||[]}}
 function applyFeed(rows){S.feed=rows.map(r=>({fid:r.id,who:r.who===LIVE.uid?'me':r.who,t:r.t,p:r.pts,d:dayOfTs(r.at),k:(r.kudos||[]).includes(LIVE.uid)}))}
-async function refresh(){if(!LIVE.sb||!LIVE.uid)return;let d;try{d=await loadAll();netState()}catch(e){netState(e);return}
+async function refresh(){if(!LIVE.sb||!LIVE.uid||LIVE.busy)return;LIVE.busy=true;LIVE.lastR=Date.now();try{await refresh0()}finally{LIVE.busy=false}}
+async function refresh0(){let d;try{d=await loadAll();netState()}catch(e){netState(e);return}
  const mine=d.players.find(r=>r.id===LIVE.uid);
  if(today()!==S.dayNum){const t=new Date();S.dayNum=today();S.start=localISO(t);S.startNum=S.dayNum;S.dow=(t.getDay()+6)%7;S.week=isoWeek(t)}
  S.friends=d.players.filter(r=>r.id!==LIVE.uid&&r.room).map(friendFromRow);
@@ -1274,11 +1275,21 @@ async function refresh(){if(!LIVE.sb||!LIVE.uid)return;let d;try{d=await loadAll
 let refreshT=0;const refreshSoon=()=>{clearTimeout(refreshT);refreshT=setTimeout(refresh,300)};
 function refreshView(){const ae=document.activeElement,inP=ae&&ae.closest&&ae.closest('#panel'),inMe=ae&&ae.closest&&ae.closest('#me');
  drawHouse();drawHit();drawSlots();renderAvatars();renderPets();$('#hl').innerHTML=houseBar();
- $('#dayc').textContent=fmtDay(dateOf(S.dayNum));
+ $('#dayc').textContent=fmtDay(dateOf(S.dayNum));liveDot();
  if(!S.me.room)renderOnb();if(!inMe)renderMe();if(!inP&&!UI.gift)renderPanel()}
-function subscribe(){try{LIVE.sb.channel('clubhouse').on('postgres_changes',{event:'*',schema:'public',table:'players'},refreshSoon)
-  .on('postgres_changes',{event:'*',schema:'public',table:'house'},refreshSoon).on('postgres_changes',{event:'*',schema:'public',table:'feed'},refreshSoon).subscribe()}catch(e){}
- setInterval(refresh,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSoon()})}
+// Live updates: Supabase pushes each change. If that channel isn't connected, check every 3 seconds instead.
+function liveDot(){const b=$('#dayc');if(!b)return;b.classList.toggle('live',LIVE.rt==='SUBSCRIBED');b.classList.toggle('poll',LIVE.rt!=='SUBSCRIBED');
+ b.title=LIVE.rt==='SUBSCRIBED'?'Live: changes from the Kakis show up straight away':'Live updates are not connected, so the Clubhouse checks for changes every few seconds'}
+async function subscribe(){
+ const join=async()=>{try{const {data}=await LIVE.sb.auth.getSession();if(data&&data.session)await LIVE.sb.realtime.setAuth(data.session.access_token)}catch(e){}
+  if(LIVE.ch){try{LIVE.sb.removeChannel(LIVE.ch)}catch(e){}}
+  LIVE.ch=LIVE.sb.channel('clubhouse').on('postgres_changes',{event:'*',schema:'public',table:'players'},refreshSoon)
+   .on('postgres_changes',{event:'*',schema:'public',table:'house'},refreshSoon).on('postgres_changes',{event:'*',schema:'public',table:'feed'},refreshSoon)
+   .subscribe((st,err)=>{LIVE.rt=st;liveDot();if(err)console.warn('Live updates:',st,err.message||err);
+    if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){clearTimeout(LIVE.rtT);LIVE.rtT=setTimeout(join,15000)}})};
+ LIVE.rt='CONNECTING';liveDot();try{await join()}catch(e){LIVE.rt='CHANNEL_ERROR';liveDot()}
+ setInterval(()=>{if(document.hidden)return;if(LIVE.rt!=='SUBSCRIBED'||Date.now()-(LIVE.lastR||0)>30000)refresh()},3000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSoon()})}
 
 /* things other Kakis send you */
 function sendTo(id,item){return LIVE.sb.rpc('send',{to_player:id,item}).then(({error})=>{if(error)toast('That did not reach your Kaki. Try again in a moment.')})}
