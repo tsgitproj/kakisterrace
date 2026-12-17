@@ -765,9 +765,9 @@ function drawHit(){const R=Object.keys(ROOMS).filter(k=>k!=='roof'&&open(k)).map
  R.push(['stairs',152,74,58,48]);if(open('roof'))R.push(['roof',26,-14,188,34]);
  $('#hit').innerHTML=R.map(([k,x,y,w,h])=>`<rect class="hit" data-room="${k}" x="${x}" y="${y}" width="${w}" height="${h}"><title>Walk to ${esc(roomLabel(k))}</title></rect>`).join('')+'<rect class="hit" data-room="stairs" x="178" y="124" width="32" height="44"><title>Take the stairs up</title></rect>'
   +(S.me.room?`<rect class="seat" data-act="liebed" x="${ROOMS[S.me.room].x+2}" y="${ROOMS[S.me.room].top+30}" width="27" height="14"><title>Lie on your bed</title></rect>`:'')+R.flatMap(([k])=>seatsIn(k)).map(sp=>{const it=S.items.find(x=>x.slot===sp.slot),nm=sp.name||C[it.id].name;return `<rect class="seat" data-act="sit" data-slot="${sp.slot}" data-i="${sp.i}" x="${sp.x-1}" y="${sp.y-15}" width="11" height="16"><title>${sp.swim?'Take a dip in the infinity pool':'Sit on the '+esc(nm)}</title></rect>`}).join('')+zipHit()}
-function rideWall(){const el=$('#avs [data-id="me"]'),it=S.items.find(i=>i.id==='climb');if(!el||UI.zipping||!it)return;UI.zipping=true;
+function rideWall(){const el=$('#avs [data-id="me"]'),it=S.items.find(i=>i.id==='climb');if(!el||UI.zipping||!it)return;
  const L=it.slot==='side-l',sl=SL[it.slot],wx=sl.x+2.5,R=ROOMS.living,ex=L?R.x+3:R.x+R.ww-12,tx=L?ROOMS.roof.x+3:ROOMS.roof.x+ROOMS.roof.w-17,top=ROOMS.roof.top+44;
- goTo('living',ex+4.5);let n=0;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ goTo('living',ex+4.5);UI.zipping=true;let n=0;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const wait=()=>{if((el._climb||el.classList.contains('walk'))&&n++<120){setTimeout(wait,150);return}go()};
  const land=()=>{el.querySelector('.zt')?.remove();el.classList.remove('zipping','walk');el._climb=false;el._p={x:tx,y:top,f:'0'};UI.zipping=false;
   feed('me','climbed the rock wall all the way to the terrace!');toast('You topped out on the climbing wall!');S.me.loc={room:'roof',x:tx};S.me.act='walk';S.me.sit=null;save();renderAvatars();renderMe()};
@@ -785,9 +785,9 @@ function rideWall(){const el=$('#avs [data-id="me"]'),it=S.items.find(i=>i.id===
     mv(wx+sway,y,.55,'cubic-bezier(.3,.7,.4,1)',()=>{el.classList.remove('walk');el._t=setTimeout(step,180+Math.random()*220)})};
    el._t=setTimeout(step,300)},280)};
  wait()}
-function rideZip(){const el=$('#avs [data-id="me"]');if(!el||UI.zipping||!built('zip'))return;UI.zipping=true;
+function rideZip(){const el=$('#avs [data-id="me"]');if(!el||UI.zipping||!built('zip'))return;
  const [x0,y0,x1,y1]=ZIP,k=(y1-y0)/(x1-x0),cy=x=>y0+(x-x0)*k,sx=ROOMS.roof.x+3,ex=x0+(176-ZIPH-y0)/k-4.5;
- goTo('roof',sx+4.5);let n=0;
+ goTo('roof',sx+4.5);UI.zipping=true;let n=0;
  const wait=()=>{if((el._climb||el.classList.contains('walk'))&&n++<120){setTimeout(wait,150);return}go()};
  const land=()=>{el.querySelector('.zt')?.remove();el.classList.remove('zipping');el._climb=false;el._p={x:ex,y:176,f:'3'};UI.zipping=false;
   feed('me','rode the flying fox across the house!');S.me.loc={room:'living',x:ROOMS.living.x+ROOMS.living.ww-12};S.me.act='walk';S.me.sit=null;save();renderAvatars();renderMe()};
