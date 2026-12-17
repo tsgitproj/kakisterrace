@@ -638,7 +638,7 @@ function drawHouse(){
   s+='<line x1="181" y1="158" x2="209" y2="122" stroke="#6b4a2e" stroke-width="1"/>'+r(186,149,1,8,'#6b4a2e')+r(196,136,1,8,'#6b4a2e')}
  [...S.items].filter(it=>SL[it.slot]).sort((a,b)=>(SL[a.slot].kind==='wall'?0:1)-(SL[b.slot].kind==='wall'?0:1)).forEach(it=>{const sl=SL[it.slot],c=C[it.id];if(!open(sl.room))return;
   const bl=it.ready>S.dayNum;s+=`<g><title>${c.name}, ${bl?'under construction':'built'} by ${esc(it.by==='The crew'?'The Kakis':it.by)}</title>${bl?scaffold(sl,c):it.id==='cat'?catBed(sl.x,sl.y):SPR[it.id](sl.x,sl.y)}</g>`});
- s+=ghillie(176,191);
+ s+=ghillie(190,191);
  if(XMAS)s+=xmasDeco();
  $('#hs').innerHTML=s;
 }
