@@ -1076,7 +1076,7 @@ function pStats(){const m=S.me,mx=Math.max(60,...m.mins),P=players();
   <div class="chart">${m.mins.map((v,i)=>`<div class="col"><span>${v||''}</span><i style="height:${v/mx*100}%"></i><small>${i===6?'Today':DAYS[(S.dow-6+i+70)%7]}</small></div>`).join('')}</div>
   <p class="small">${sum(m.mins)} of ${WEEK_MIN} minutes over the last 7 days. This rolling total sets your housemate's mood.</p>
   <h3>Kakis, last 7 days</h3>${P.map(p=>{const t=sum(p.mins);return `<div class="hrow"><span>${p.name}</span><div class="bar"><i style="width:${Math.min(100,t/WEEK_MIN*100)}%"></i></div><b>${t}</b></div>`}).join('')}</div>
- <div class="card"><h3>Who built the house</h3>${built.map(([n,v])=>`<div class="hrow"><span>${n}</span><div class="bar"><i style="width:${v/bm*100}%"></i></div><b>${v}</b></div>`).join('')}
+ <div class="card"><h3>Contributions to the house</h3>${built.map(([n,v])=>`<div class="hrow"><span>${n}</span><div class="bar"><i style="width:${v/bm*100}%"></i></div><b>${v}</b></div>`).join('')}
   <h3>Personal bests</h3><ul class="pbs">${pbList()}</ul>
   <h3>Medal count</h3>${P.map(p=>{const M=p.medals||[];return `<div class="mrow"><span>${p.name}</span><span class="mi">${['gold','silver','bronze','badge'].map(t=>{const n=M.filter(x=>x.t===t).length;return n?`<span title="${TIERS[t].n}">${medalIcon(t)}${n}</span>`:''}).join('')}</span><b>${M.length}</b></div>`}).join('')}</div></div>`}
 function renderPanel(){const P={log:pLog,ms:pMs,cat:pCat,wear:pWear,kakis:pKakis,crew:pKakis,kcal:pKakis,stats:pStats};$('#panel').innerHTML=P[UI.tab]();if(UI.tab==='log')wPrev();if(UI.tab==='ms')mPrev()}
