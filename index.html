@@ -575,6 +575,12 @@ function room(k){const R=ROOMS[k],cx=R.x+R.w/2;
  if(R.priv){s+=bed(R.x+2,R.top+44);if(ow)s+=medalRack(R,ow);else s+=r(R.x+33,R.top+16,20,9,'#ffffff99')+`<text class="rl" x="${R.x+51}" y="${R.top+22}">Free</text>`}
  return s;
 }
+// a sniper in a ghillie suit, lying prone on the right-hand lawn, guarding the house (easy to miss)
+function ghillie(x,b){const G=['#79c25e','#6db352','#5ea84a','#86cf6a','#52973f'],c=i=>G[i%G.length];let s='';
+ [[0,-3,18,3,2],[1,-4,15,1,1],[3,-5,4,1,3],[9,-5,3,1,4],[13,-5,3,1,1],[-1,-2,1,2,4],[18,-2,1,2,3],[14,-6,3,1,2],[15,-7,1,1,0]].forEach(([dx,dy,w,h,i])=>s+=r(x+dx,b+dy,w,h,c(i)));
+ [2,5,8,11,16].forEach((dx,i)=>s+=r(x+dx,b-4-(i%2),1,1,c(i+2)));
+ s+=r(x+15,b-5,1,1,'#3b4a2c')+r(x+17,b-4,9,1,'#3d4a33')+r(x+19,b-5,3,1,'#2f3a28')+r(x+25,b-4,1,1,'#2a3324');
+ return `<g data-act="ghillie" style="cursor:pointer"><title>Just a bush.</title>${s}</g>`}
 /* ---------- Christmas: shown automatically from 1 December to 6 January ---------- */
 const XMAS=(()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6)})();
 function xmasDeco(){let s='';const W='#fffdf7',BAU=['#e63946','#ffd23f','#4bc6e6','#ff7a59'];
@@ -632,6 +638,7 @@ function drawHouse(){
   s+='<line x1="181" y1="158" x2="209" y2="122" stroke="#6b4a2e" stroke-width="1"/>'+r(186,149,1,8,'#6b4a2e')+r(196,136,1,8,'#6b4a2e')}
  [...S.items].filter(it=>SL[it.slot]).sort((a,b)=>(SL[a.slot].kind==='wall'?0:1)-(SL[b.slot].kind==='wall'?0:1)).forEach(it=>{const sl=SL[it.slot],c=C[it.id];if(!open(sl.room))return;
   const bl=it.ready>S.dayNum;s+=`<g><title>${c.name}, ${bl?'under construction':'built'} by ${esc(it.by==='The crew'?'The Kakis':it.by)}</title>${bl?scaffold(sl,c):it.id==='cat'?catBed(sl.x,sl.y):SPR[it.id](sl.x,sl.y)}</g>`});
+ s+=ghillie(176,191);
  if(XMAS)s+=xmasDeco();
  $('#hs').innerHTML=s;
 }
@@ -1175,7 +1182,7 @@ const ACT={
   if(k==='walk'){const a=AV.me;m.act='walk';m.sit=null;if(a)m.loc={room:a.room,x:Math.round(a.seat?a.seat.x:a.x)};save();renderAvatars();renderMe();return}
   if(k==='sit'){const sp=seatsIn(hereOf()).find(x=>!takenBy(x,'me'));if(!sp){toast('Every seat here is taken');return}sitOn(sp.slot,sp.i);return}
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
- projfinish:b=>{const l=level();finishProj(b.dataset.id);if(level()>l)lvlToast(level());commit()},authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
+ projfinish:b=>{const l=level();finishProj(b.dataset.id);if(level()>l)lvlToast(level());commit()},ghillie:()=>toast(['The bush is watching. Nothing to see here.','A very quiet bush. Very well armed.','House secure. Carry on.','You did not see me.'][Math.floor(Math.random()*4)]),authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
  pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast((b.dataset.sp==='dog'?['Woof!','The doodle wags its whole body.','The doodle rolls over for belly rubs.','Fluffy paws on your knees!']:b.dataset.sp==='cat'?['Purrr…','The cat blinks slowly at you.','Mrrp!','The cat weaves between your legs.']:['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'])[Math.floor(Math.random()*4)])},
  climbwall:()=>{if(!UI.placing)rideWall()},
