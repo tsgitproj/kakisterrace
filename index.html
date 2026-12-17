@@ -369,6 +369,7 @@ const medalIcon=t=>{const T=TIERS[t];return `<svg class="md" viewBox="0 0 10 15"
 const CAT=[
  {id:'plant',name:'Potted fern',kind:'decor',slot:'floor',cost:40,w:13},
  {id:'poster',name:'Race poster',kind:'decor',slot:'wall',cost:30,w:12},
+ {id:'jisoo',name:'Jisoo poster',kind:'decor',slot:'wall',cost:30,w:12},
  {id:'clock',name:'Wall clock',kind:'decor',slot:'wall',cost:35,w:12,perk:'Wall clock for your own room (the living room has its world clocks)'},
  {id:'banner',name:'Kakis pennant',kind:'decor',slot:'wall',cost:45,w:18},
  {id:'painting',name:'Mountain painting',kind:'decor',slot:'wall',cost:50,w:16},
@@ -415,6 +416,10 @@ const SPR={
    [[b-18,7],[b-10,6],[b-1,7]].forEach(([y,h],j)=>{for(let i=0;i<4;i++){const d=(i+j)%2;s+=r(x+2+i*3,y-h+d,2,h-d,bk[(i+j)%5])}});return s},
  tv:(x,b)=>r(x+1,b-8,20,8,'#6b4a2e')+r(x+2,b-6,7,1,'#8a6440')+r(x+12,b-6,7,1,'#8a6440')+r(x+3,b-21,16,12,'#222')+r(x+4,b-20,14,10,'#4bb4e6')+r(x+5,b-19,5,2,'#bfe8ff')+r(x+10,b-9,2,1,'#222'),
  cat:(x,b)=>r(x+1,b-5,8,5,'#f0a040')+r(x+2,b-4,6,1,'#f7c27a')+r(x+6,b-9,5,4,'#f0a040')+r(x+6,b-10,1,1,'#f0a040')+r(x+10,b-10,1,1,'#f0a040')+r(x+7,b-8,1,1,'#222')+r(x+9,b-8,1,1,'#222')+r(x,b-9,1,5,'#f0a040'),
+ jisoo:(x,t)=>{const H='#1d1a1f',K='#f3d2bc';return r(x,t,12,16,'#fff')+r(x+1,t+1,10,14,'#ffb3c7')+r(x+1,t+1,10,2,'#ff8fb1')
+  +r(x+3,t+3,6,2,H)+r(x+2,t+4,2,8,H)+r(x+8,t+4,2,8,H)+r(x+4,t+5,4,4,K)+r(x+4,t+4,4,1,H)+r(x+4,t+6,1,1,H)+r(x+7,t+6,1,1,H)+r(x+5,t+8,2,1,'#d6336c')
+  +r(x+4,t+9,4,1,K)+r(x+3,t+10,6,2,'#2b2b33')+r(x+5,t+10,2,1,K)
+  +`<text x="${x+6}" y="${t+14.6}" font-size="2.4" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing=".1">JISOO</text>`},
  poster:(x,t)=>r(x,t,12,16,'#fff')+r(x+1,t+1,10,14,'#ff7a59')+r(x+5,t+3,2,2,'#fff')+r(x+4,t+5,4,4,'#fff')+r(x+3,t+9,2,3,'#fff')+r(x+7,t+9,2,3,'#fff')+r(x+2,t+13,8,1,'#ffd23f'),
  clock:(x,t)=>`<circle cx="${x+6}" cy="${t+7}" r="6" fill="#6b4a2e"/><circle cx="${x+6}" cy="${t+7}" r="5" fill="#fff"/>`+r(x+6,t+3,1,4,'#222')+r(x+6,t+7,3,1,'#222'),
  banner:(x,t)=>r(x,t,18,1,'#6b4a2e')+`<polygon points="${x},${t+1} ${x+18},${t+1} ${x+9},${t+14}" fill="#1f5f63"/>`+r(x+5,t+3,8,2,'#ffd23f')+r(x+7,t+6,4,1,'#ffd23f'),
@@ -1223,13 +1228,18 @@ function friendFromRow(r){const d=r.data||{},gap=Math.max(0,S.dayNum-(d.day||S.d
   dayStreak:d.dayStreak||0,xp:d.xp||0,knocked:(S.me.knockedOn||{})[r.id]===S.dayNum}}
 
 /* house <-> state. Inside the app your own name is 'You'; on the server it is your username. */
+// compare house data whatever order the database keeps its keys in
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+function hangJisoo(){if(!S.me.room||(S.hflags||{}).jisoo)return;S.hflags={...(S.hflags||{}),jisoo:1};
+ if(!S.items.some(i=>i.id==='jisoo')){const sl=['living-w1','living-w3','living-w2'].find(k=>!S.items.some(i=>i.slot===k));if(sl){S.items.push({slot:sl,id:'jisoo',by:'The Kakis'});feed('me','hung a Jisoo poster in the Living room')}}
+ save()}
 function houseOut(){const me=S.me.user||'You',sw=n=>n==='You'?me:n;
  return {items:S.items.map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})})),
-  projs:Object.fromEntries(Object.entries(S.projs).map(([k,P])=>[k,{...P,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}])),ch:S.ch}}
+  projs:Object.fromEntries(Object.entries(S.projs).map(([k,P])=>[k,{...P,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}])),ch:S.ch,...(Object.keys(S.hflags||{}).length?{flags:S.hflags}:{})}}
 function applyHouse(d){d=d||{};const me=S.me.user,sw=n=>me&&n===me?'You':n;
  S.items=(d.items||[{slot:'living-f2',id:'sofa',by:'The Kakis'},{slot:'living-f3',id:'lamp',by:'The Kakis'},{slot:'living-f1',id:'plant',by:'The Kakis'}]).filter(i=>C[i.id]&&SL[i.slot]).map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})}));
  S.projs={};CAT.filter(c=>c.kind==='project').forEach(c=>{const P=(d.projs||{})[c.id]||{f:0,by:{}};S.projs[c.id]={...P,f:P.f||0,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}});
- S.ch=d.ch||null}
+ S.ch=d.ch||null;S.hflags={...(d.flags||{})}}
 function mergeHouse(b,m,t){b=b||{};t=t||{};const key=i=>i.slot+'|'+i.id,bi=new Map((b.items||[]).map(i=>[key(i),i])),mi=new Map((m.items||[]).map(i=>[key(i),i]));
  const items=(t.items||[]).filter(i=>!(bi.has(key(i))&&!mi.has(key(i))));const lost=[];
  (m.items||[]).forEach(i=>{const k=key(i);if(bi.has(k)){const j=items.findIndex(x=>key(x)===k);if(j>=0)items[j]=i;return}
@@ -1240,11 +1250,12 @@ function mergeHouse(b,m,t){b=b||{};t=t||{};const key=i=>i.slot+'|'+i.id,bi=new M
   projs[id]={...T,...(M.side&&M.side!==B.side?{side:M.side}:{}),by,f:Math.min(C[id]?C[id].cost:1e9,(T.f||0)+((M.f||0)-(B.f||0)))}});
  let ch=t.ch||m.ch;if(m.ch&&t.ch&&m.ch.week===t.ch.week&&b.ch&&b.ch.week===m.ch.week)ch={...t.ch,p:Math.round(((t.ch.p||0)+(m.ch.p-(b.ch.p||0)))*10)/10};
  else if(m.ch&&(!t.ch||t.ch.week!==S.week)&&m.ch.week===S.week)ch=m.ch;
- return {d:{items,projs,ch},lost}}
+ const flags={...(t.flags||{}),...(m.flags||{})};
+ return {d:{items,projs,ch,...(Object.keys(flags).length?{flags}:{})},lost}}
 
 /* saving */
 function queueSave(){clearTimeout(LIVE.meT);if(S.me.room)LIVE.meT=setTimeout(pushMe,400);
- if(JSON.stringify(houseOut())!==JSON.stringify(LIVE.houseBase)){clearTimeout(LIVE.hT);LIVE.hT=setTimeout(pushHouse,250)}}
+ if(canon(houseOut())!==canon(LIVE.houseBase)){clearTimeout(LIVE.hT);LIVE.hT=setTimeout(pushHouse,250)}}
 async function pushMe(){const {error}=await LIVE.sb.from('players').update({data:meData(),updated_at:new Date().toISOString()}).eq('id',LIVE.uid);netState(error)}
 async function pushHouse(tries=0){if(LIVE.hBusy){LIVE.hAgain=true;return}LIVE.hBusy=true;
  try{const mine=houseOut();if(JSON.stringify(mine)===JSON.stringify(LIVE.houseBase))return;
@@ -1268,7 +1279,7 @@ async function refresh0(){let d;try{d=await loadAll();netState()}catch(e){netSta
  const mine=d.players.find(r=>r.id===LIVE.uid);
  if(today()!==S.dayNum){const t=new Date();S.dayNum=today();S.start=localISO(t);S.startNum=S.dayNum;S.dow=(t.getDay()+6)%7;S.week=isoWeek(t)}
  S.friends=d.players.filter(r=>r.id!==LIVE.uid&&r.room).map(friendFromRow);
- if(d.house&&d.house.version!==LIVE.houseV&&JSON.stringify(houseOut())===JSON.stringify(LIVE.houseBase)){LIVE.houseV=d.house.version;LIVE.houseBase=d.house.data;applyHouse(d.house.data)}
+ if(d.house&&d.house.version!==LIVE.houseV&&canon(houseOut())===canon(LIVE.houseBase)){LIVE.houseV=d.house.version;LIVE.houseBase=d.house.data;applyHouse(d.house.data)}
  const local=S.feed.filter(e=>!e.fid);applyFeed(d.feed);S.feed=[...local,...S.feed].slice(0,40);
  if(S.me.room){const msgs=mine&&(mine.inbox||[]).length?await takeInbox():[];msgs.push(...rollMe());ensureCh();checkCh();msgs.forEach((t,i)=>setTimeout(()=>toast(t),i*600));if(msgs.length)save()}
  refreshView()}
@@ -1390,6 +1401,7 @@ async function boot(){S=baseState();
  let msgs=[];if(mine){if((mine.inbox||[]).length)msgs=await takeInbox();msgs.push(...rollMe())}ensureCh();if(mine)checkCh();
  renderAll();setTimeout(()=>$('#house').classList.add('ready'),60);
  msgs.forEach((t,i)=>setTimeout(()=>toast(t),400+i*700));
+ hangJisoo();renderAll();
  save();
  subscribe();
  xmasSnow();initYard();setInterval(yardWander,3000);setInterval(wander,3200);setInterval(catWander,2600);setInterval(drawClocks,15000);
