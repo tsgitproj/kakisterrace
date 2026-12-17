@@ -296,7 +296,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
   <div class="grid">
     <div><h3>Daily goal</h3><p>Reach 8,000 steps in a day for +10 Bricks and +1 on your daily streak. Miss a day and the streak resets, unless the Sauna is built: it saves your streak once every 4 weeks.</p></div>
     <div><h3>Workouts</h3><p>Pick Run or Gym and enter your minutes. 15 minutes or more earns 10 Bricks plus 1 per minute; shorter sessions earn nothing. Each week in a row you hit your weekly goal (3 workouts of 15+ minutes, Monday to Sunday) adds +5%, up to +25%. Fridays are happy hour: +10%. Built extras add more: Treadmill +5% on runs, Weights rack +5% and Climbing wall +10% on gym, Hot tub +10% at weekends. Workout Bricks are capped at 150 a day.</p></div>
-    <div><h3>Milestones</h3><p>Your first PB for a lift or a run distance earns 100 Bricks and a bronze medal. Beat it later for 100 + 20 per % improved, up to 300, plus a medal for your room: gold at 10%+, silver at 4%+, bronze otherwise. It's all honour-based: log it and the Bricks land straight away.</p></div>
+    <div><h3>Milestones</h3><p>Your first PB for a lift or a run distance earns 100 Bricks and a bronze medal. Beat it later for 100 + 20 per % improved, up to 300, plus a medal for your room: gold at 5%+, silver at 4% to 5%, bronze for the rest or a first record. It's all honour-based: log it and the Bricks land straight away.</p></div>
     <div><h3>Spending</h3><p>The shop sells decor and outfits instantly, amenities that take a day or two to build, and group builds everyone funds.</p></div>
     <div><h3>Together</h3><p>If all the Kakis hit their weekly goal, everyone gets +200. Finish the weekly distance challenge together (each run counts as about 1 km per 6 minutes) for +50 each. Kudos on a Kaki's post gives them +2 Bricks, or +4 on Fridays. Knock on a sleepy Kaki's door: if they work out by tomorrow, you both get +15.</p></div>
   </div>
@@ -364,7 +364,7 @@ SLOTS.push({id:'side-l',room:'living',kind:'side',big:true,x:9,y:6},{id:'side-r'
 [['roof-f2',64],['roof-f4',139],['roof-f5',174]].forEach(([id,x])=>SLOTS.push({id,room:'roof',kind:'floor',big:true,x,y:19}));SLOTS.push({id:'roof-f1',room:'roof',kind:'floor',big:true,only:'pool',x:24,y:19});
 const SL=Object.fromEntries(SLOTS.map(s=>[s.id,s]));
 const TIERS={gold:{n:'Gold',c:'#ffd23f',r:'#ff5c8a'},silver:{n:'Silver',c:'#d7dde3',r:'#3aa0d8'},bronze:{n:'Bronze',c:'#d08a4a',r:'#7fd37a'},badge:{n:'Badge',c:'#4bc6e6',r:'#ff7a59'}};
-const tierOf=(imp,badge)=>badge?'badge':imp==null?'bronze':imp>=10?'gold':imp>=4?'silver':'bronze';
+const tierOf=(imp,badge)=>badge?'badge':imp==null?'bronze':imp>=5?'gold':imp>=4?'silver':'bronze';
 const medalIcon=t=>{const T=TIERS[t];return `<svg class="md" viewBox="0 0 10 15" aria-hidden="true"><polygon points="1,0 4,0 6,7 3,7" fill="${T.r}"/><polygon points="9,0 6,0 4,7 7,7" fill="${T.r}" opacity=".8"/><circle cx="5" cy="10" r="4.4" fill="${T.c}"/><circle cx="5" cy="10" r="2.6" fill="none" stroke="#00000030" stroke-width=".8"/></svg>`};
 const CAT=[
  {id:'plant',name:'Potted fern',kind:'decor',slot:'floor',cost:40,w:13},
@@ -977,7 +977,7 @@ function pMs(){const k=UI.mk,F={
   ${F[k2]}
   <div id="m-prev" class="prev" aria-live="polite"></div>
   <button id="m-go" type="submit">Log milestone</button><p class="small">Honour system: no approvals, the Kakis trust you.</p></form>
- <div class="card"><h3>Your medal case <span class="num">${(S.me.medals||[]).length}</span></h3><p class="small">Every personal best wins a medal that hangs on the rack in your room. Gold for 10%+ better, silver for 4%+, bronze for the rest or a first record.</p>${medalList(S.me,8)}<h3>Personal bests</h3><ul class="pbs">${pbList()}</ul></div></div>`}
+ <div class="card"><h3>Your medal case <span class="num">${(S.me.medals||[]).length}</span></h3><p class="small">Every personal best wins a medal that hangs on the rack in your room. Gold for 5%+ better, silver for 4% to 5%, bronze for the rest or a first record.</p>${medalList(S.me,8)}<h3>Personal bests</h3><ul class="pbs">${pbList()}</ul></div></div>`}
 function preview(c){if(c.id==='climb')return SPR.climbI(7,8);if(c.id==='zip')return r(3,2,2,28,'#6b4a2e')+r(1,2,6,2,'#5a3a22')+'<line x1="4" y1="4" x2="34" y2="24" stroke="#2b1d16" stroke-width=".8"/>'+r(33,23,2,8,'#6b4a2e')+r(17,12,4,2,'#ff7a59')+r(18,14,1,4,'#2b1d16')+r(17,18,4,4,'#f1c27d')+r(16,22,6,5,'#2f7dd1')+r(17,27,1,3,'#3a3a5a')+r(20,27,1,3,'#3a3a5a');return c.slot==='wall'?SPR[c.id](Math.round((36-c.w)/2),8):SPR[c.id](Math.round((36-c.w)/2),31)}
 function entries(){
  const e=CAT.map(c=>({id:c.id,name:c.name,cost:c.cost,c,cat:c.kind==='decor'?(c.slot==='wall'?'wall':'furniture'):c.kind==='amenity'?'amenity':'group',desc:c.perk||(c.slot==='wall'?'Wall decoration for your room or the living room':'Furniture for your room or the living room')}));
