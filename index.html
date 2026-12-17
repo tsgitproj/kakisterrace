@@ -1052,10 +1052,12 @@ function fCard(f){const md=mood(f),tot=sum(f.mins);
 function feedList(){return S.feed.slice(0,20).map((f,i)=>`<li><span><b>${nm(f.who)}</b> ${esc(f.t)}${f.p?` <span class="cost">+${f.p} ${BK}</span>`:''}<small>${ago(f.d)}</small></span>${f.who!=='me'?`<button class="sec" data-act="kudos" data-i="${i}" ${f.k||!f.fid||S.me.kudos>=5?'disabled':''}>${f.k?'Kudos sent':'Give kudos (+2)'}</button>`:''}</li>`).join('')}
 function pCrew(){const P=players(),hit=P.filter(p=>p.sessions>=p.goal).length;
  return `<div class="card coop"><div><h3>Kakis bonus: ${hit} of ${P.length} have hit their weekly goal.</h3><p>If everyone gets there by Sunday, all of you get +200 Bricks.</p></div><div class="pips">${P.map(p=>`<span class="pip ${p.sessions>=p.goal?'on':''}" title="${p.name}">${p.name[0]}</span>`).join('')}</div></div>
- <div class="card ch"><h3>${S.ch.t}</h3><div class="bar big"><i style="width:${Math.min(100,S.ch.p/S.ch.g*100)}%"></i></div><p class="px">${S.ch.p.toFixed(1)} of ${S.ch.g} km · reward +50 Bricks each</p></div>
+ <div class="card ch"><h3>${esc(String(S.ch.t||"").replace(/^Crew /,"Kakis "))}</h3><div class="bar big"><i style="width:${Math.min(100,S.ch.p/S.ch.g*100)}%"></i></div><p class="px">${S.ch.p.toFixed(1)} of ${S.ch.g} km · reward +50 Bricks each</p></div>
  <div class="grid">${AF().map(fCard).join('')}</div>${S.friends.some(f=>!f.room)?`<p class="small">Not moved in yet: ${S.friends.filter(f=>!f.room).map(f=>f.name).join(', ')}</p>`:''}
  <div class="card" style="margin-top:14px"><h3>Kakis feed</h3><ul class="feed">${feedList()}</ul></div>`}
-function pKakis(){return pCrew()+`<h2 class="sech">Calories dashboard</h2>`+pKcal()}
+function pContrib(){const built=players().map(p=>[p.name,sum(S.items.filter(i=>i.by===p.name).map(i=>C[i.id].cost))+projBy(p.name)]).sort((a,b)=>b[1]-a[1]),bm=built[0][1]||1;
+ return `<div class="card"><h3>Contributions to the house</h3>${built.map(([n,v])=>`<div class="hrow"><span>${n}</span><div class="bar"><i style="width:${v/bm*100}%"></i></div><b>${v.toLocaleString()}</b></div>`).join('')}<p class="small">Bricks each Kaki has spent on furniture in the house and chipped into group builds.</p></div>`}
+function pKakis(){return pCrew()+pContrib()+`<h2 class="sech">Calories dashboard</h2>`+pKcal()}
 function pKcal(){const dl=i=>i===6?'Today':DAYS[(S.dow-6+i+70)%7];
  const P=players().map(p=>({p,t:sum(p.cal),d:p.cal[6]})).sort((a,b)=>b.t-a.t),mx=Math.max(1,...P.map(x=>x.t)),cm=Math.max(1,...P.flatMap(x=>x.p.cal));
  const tot=sum(P.map(x=>x.t)),today=sum(P.map(x=>x.d)),ri=P.findIndex(x=>x.p.id==='me'),me=P[ri],top=P[0],n=v=>v.toLocaleString('en-GB');
@@ -1071,13 +1073,11 @@ function pKcal(){const dl=i=>i===6?'Today':DAYS[(S.dow-6+i+70)%7];
   <tbody>${P.map(x=>`<tr${x.p.id==='me'?' class="me"':''}><td>${esc(dn(x.p))}</td>${x.p.cal.map((v,i)=>{const a=v/cm;return `<td class="${a>.5?'hi':''}" style="--a:${a.toFixed(2)}" title="${esc(dn(x.p))}, ${dl(i)}: ${v?n(v)+' kcal':'rest day'}">${v?n(v):'·'}</td>`}).join('')}<td class="tot">${n(x.t)}</td></tr>`).join('')}</tbody></table></div>
   <p class="small">Darker cells mean more calories burnt that day.</p></div>`}
 function pStats(){const m=S.me,mx=Math.max(60,...m.mins),P=players();
- const built=P.map(p=>[p.name,sum(S.items.filter(i=>i.by===p.name).map(i=>C[i.id].cost))+projBy(p.name)]).sort((a,b)=>b[1]-a[1]),bm=built[0][1]||1;
  return `<div class="cols"><div class="card"><h3>Your active minutes, last 7 days</h3>
   <div class="chart">${m.mins.map((v,i)=>`<div class="col"><span>${v||''}</span><i style="height:${v/mx*100}%"></i><small>${i===6?'Today':DAYS[(S.dow-6+i+70)%7]}</small></div>`).join('')}</div>
   <p class="small">${sum(m.mins)} of ${WEEK_MIN} minutes over the last 7 days. This rolling total sets your housemate's mood.</p>
   <h3>Kakis, last 7 days</h3>${P.map(p=>{const t=sum(p.mins);return `<div class="hrow"><span>${p.name}</span><div class="bar"><i style="width:${Math.min(100,t/WEEK_MIN*100)}%"></i></div><b>${t}</b></div>`}).join('')}</div>
- <div class="card"><h3>Contributions to the house</h3>${built.map(([n,v])=>`<div class="hrow"><span>${n}</span><div class="bar"><i style="width:${v/bm*100}%"></i></div><b>${v}</b></div>`).join('')}
-  <h3>Personal bests</h3><ul class="pbs">${pbList()}</ul>
+ <div class="card"><h3>Personal bests</h3><ul class="pbs">${pbList()}</ul>
   <h3>Medal count</h3>${P.map(p=>{const M=p.medals||[];return `<div class="mrow"><span>${p.name}</span><span class="mi">${['gold','silver','bronze','badge'].map(t=>{const n=M.filter(x=>x.t===t).length;return n?`<span title="${TIERS[t].n}">${medalIcon(t)}${n}</span>`:''}).join('')}</span><b>${M.length}</b></div>`}).join('')}</div></div>`}
 function renderPanel(){const P={log:pLog,ms:pMs,cat:pCat,wear:pWear,kakis:pKakis,crew:pKakis,kcal:pKakis,stats:pStats};$('#panel').innerHTML=P[UI.tab]();if(UI.tab==='log')wPrev();if(UI.tab==='ms')mPrev()}
 function renderAll(){unlimUI();renderOnb();drawHouse();drawClocks();drawHit();drawSlots();renderAvatars();renderPets();renderMe();renderTabs();renderPanel();$('#hl').innerHTML=houseBar();$('#dayc').textContent=fmtDay(dateOf(S.dayNum))}
