@@ -829,12 +829,12 @@ function petMove(el,st,x,y,fade){const face=el.querySelector('.cf');
  st.x=x;st.y=y}
 /* ---------- garden pets: a goldendoodle and a white cat roaming the field ---------- */
 const YARD={
- dog:{w:19,v:20,name:'Goldendoodle',x:30,y:194,svg:(x,b)=>{const W='#fffaf2',G='#ecd09a',G2='#f5e2bc',K='#2b1d16';
+ dog:{w:19,v:20,name:'Kylie the goldendoodle',x:30,y:194,svg:(x,b)=>{const W='#fffaf2',G='#ecd09a',G2='#f5e2bc',K='#2b1d16';
   return r(x+2,b-3,2,3,W)+r(x+5,b-3,2,3,W)+r(x+10,b-3,2,3,W)+r(x+13,b-3,2,3,W)
   +r(x+1,b-8,13,5,G)+r(x+2,b-9,11,1,G2)+r(x+3,b-4,9,1,'#fff3dc')+r(x+1,b-9,1,1,G2)+r(x+5,b-9,1,1,G)+r(x+9,b-9,1,1,G)
   +r(x-1,b-11,2,4,G2)+r(x,b-12,1,1,W)
   +r(x+12,b-13,6,6,W)+r(x+13,b-14,4,1,W)+r(x+11,b-12,2,5,G2)+r(x+17,b-10,2,2,W)+r(x+18,b-10,1,1,K)+r(x+15,b-11,1,1,K)+r(x+17,b-8,1,1,'#ff8fa3')}},
- cat:{w:11,v:12,name:'Cat',x:170,y:190,svg:(x,b)=>{const W='#fbfbf8',F='#a9a9ae',D='#7d7d84';
+ cat:{w:11,v:12,name:'Loki the cat',x:170,y:190,svg:(x,b)=>{const W='#fbfbf8',F='#a9a9ae',D='#7d7d84';
   return r(x+1,b-5,8,5,W)+r(x+2,b-4,6,1,'#ececea')+r(x+1,b-1,1,1,'#e2e2e0')+r(x+7,b-1,1,1,'#e2e2e0')
   +r(x+6,b-9,5,4,W)+r(x+7,b-8,3,3,F)+r(x+6,b-10,1,1,D)+r(x+10,b-10,1,1,D)+r(x+7,b-8,1,1,'#3aa0d8')+r(x+9,b-8,1,1,'#3aa0d8')+r(x+8,b-6,1,1,'#e7a0b0')
   +r(x,b-9,1,5,F)+r(x,b-10,1,1,D)}}};
@@ -1184,7 +1184,7 @@ const ACT={
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
  projfinish:b=>{const l=level();finishProj(b.dataset.id);if(level()>l)lvlToast(level());commit()},ghillie:()=>toast(['The bush is watching. Nothing to see here.','A very quiet bush. Very well armed.','House secure. Carry on.','You did not see me.'][Math.floor(Math.random()*4)]),authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
- pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast((b.dataset.sp==='dog'?['Woof!','The doodle wags its whole body.','The doodle rolls over for belly rubs.','Fluffy paws on your knees!']:b.dataset.sp==='cat'?['Purrr…','The cat blinks slowly at you.','Mrrp!','The cat weaves between your legs.']:['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'])[Math.floor(Math.random()*4)])},
+ pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast((b.dataset.sp==='dog'?['Kylie: Woof!','Kylie wags from head to tail.','Kylie rolls over for belly rubs.','Kylie puts fluffy paws on your knees!']:b.dataset.sp==='cat'?['Loki: Purrr…','Loki blinks slowly at you.','Loki: Mrrp!','Loki weaves between your legs.']:['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'])[Math.floor(Math.random()*4)])},
  climbwall:()=>{if(!UI.placing)rideWall()},
  zip:()=>{if(!UI.placing)rideZip()},
  liebed:()=>{if(UI.placing||UI.zipping)return;const m=S.me;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe()},
