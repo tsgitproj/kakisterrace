@@ -387,10 +387,10 @@ const CAT=[
  {id:'rack',name:'Weights rack',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:400,w:24,build:1,perk:'+5% Bricks on gym sessions'},
  {id:'tread',name:'Treadmill',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:450,w:24,build:1,perk:'+5% Bricks on runs'},
  {id:'sauna',name:'Sauna',kind:'project',lvl2:true,slot:'floor',room:'roof',cost:600,w:30,build:2,perk:'Saves your daily streak once a month'},
- {id:'climb',name:'Climbing wall',kind:'project',slot:'side',room:'living',cost:900,w:22,perk:'+10% Bricks on gym sessions for everyone'},
+ {id:'climb',name:'Climbing wall',kind:'project',slot:'side',room:'living',cost:850,w:22,perk:'+10% Bricks on gym sessions for everyone'},
  {id:'pool',name:'Infinity pool',kind:'project',lvl2:true,slot:'floor',room:'roof',only:'roof-f1',cost:800,w:40,build:2,perk:'Take a dip on the terrace, plus +5% Bricks on swims'},
  {id:'lounge',name:'Parasol lounge',kind:'project',slot:'floor',room:'roof',spot:'roof-f4',cost:700,w:34,perk:'Two poufs under a parasol on the terrace, and every kudos you give earns you +1 Brick'},
- {id:'zip',name:'Flying fox',kind:'project',slot:'zip',room:'living',cost:1200,w:22,perk:'Tap the cable to swing from the top of Kaki\'s Terrace across the house to the garden'},
+ {id:'zip',name:'Flying fox',kind:'project',slot:'zip',room:'living',cost:900,w:22,perk:'Tap the cable to swing from the top of Kaki\'s Terrace across the house to the garden'},
  {id:'tub',name:'Rooftop hot tub',kind:'project',slot:'floor',room:'roof',cost:1600,w:34,perk:'+10% Bricks for everyone on weekends'}
 ];
 const PERKS=[
@@ -994,7 +994,7 @@ function cCard(x){const m=S.me,short=x.cost-m.bricks,wish=m.wish===x.id;let pv,b
    bar=`<div class="bar"><i style="width:${Math.min(100,P.f/c.cost*100)}%"></i></div><small>${P.f.toLocaleString()} of ${c.cost.toLocaleString()} funded by ${Object.keys(P.by).length} people · goes ${c.slot==='zip'?'from the top of the terrace down to the garden':c.slot==='side'?'outside, beside the house':'in '+roomLabel(c.room)}</small>`;
    if(c.id==='climb'){const it=S.items.find(i=>i.id==='climb');bar+=`<small>${it?`Built on the ${it.slot==='side-l'?'left':'right'} outside wall.`:P.f>=c.cost?'Funded! Choose a side of the house for it.':'Once it\'s funded, tap either side of the house to put it up.'}</small>`}
    const cw=c.id==='climb'&&S.items.find(i=>i.id==='climb');
-   btn=left<=0&&c.slot==='side'?(cw?`<button class="sec" data-act="projmove" data-id="${c.id}">Move it to the other side</button>`:`<button data-act="projplace" data-id="${c.id}">Choose where it goes</button>`):left<=0?'<button disabled>Built by the Kakis</button>':c.lvl2&&level()<2?'<button disabled>Opens at house level 2</button>':m.bricks<1?'<button disabled>Earn some Bricks to chip in</button>':`<div class="two"><button data-act="chip" data-id="${c.id}" data-n="50">Chip in 50</button><button class="sec" data-act="chip" data-id="${c.id}" data-n="${left}">Fund the rest (${left})</button></div>`;
+   btn=left<=0&&c.slot==='side'?(cw?`<button class="sec" data-act="projmove" data-id="${c.id}">Move it to the other side</button>`:`<button data-act="projplace" data-id="${c.id}">Choose where it goes</button>`):left<=0?(S.items.some(i=>i.id===c.id)?'<button disabled>Built by the Kakis</button>':`<button data-act="projfinish" data-id="${c.id}">Fully funded: put it up</button>`):c.lvl2&&level()<2?'<button disabled>Opens at house level 2</button>':m.bricks<1?'<button disabled>Earn some Bricks to chip in</button>':`<div class="two"><button data-act="chip" data-id="${c.id}" data-n="50">Chip in 50</button><button class="sec" data-act="chip" data-id="${c.id}" data-n="${left}">Fund the rest (${left})</button></div>`;
   }else{
    if(c.kind==='amenity'&&built(c.id)){const it=S.items.find(i=>i.id===c.id);btn=`<button disabled>${it.ready>S.dayNum?'Under construction':'Built in '+roomLabel(SL[it.slot].room)}</button>`}
    else if(c.room==='roof'&&c.kind==='amenity'&&level()<2)btn=`<button disabled>Opens at house level 2</button>`;
@@ -1130,11 +1130,13 @@ function projPlace(id){UI.placing=id;UI.proj=true;UI.free=null;drawSlots();$('#s
 function chip(id,n){const c=C[id],P=S.projs[id],left=c.cost-P.f;n=Math.min(n,left,S.me.bricks);if(n<=0){toast('You need some Bricks first');return}
  const before=level();S.me.bricks-=n;P.f+=n;P.by.You=(P.by.You||0)+n;redeem(c.name,n,'Chipped in');feed('me',`chipped in ${n} Bricks to the ${c.name}`);
  if(P.f>=c.cost&&c.slot==='side'){feed('me',`and the Kakis fully funded the ${c.name}!`);toast(`The ${c.name} is funded! Tap a glowing side of the house to put it up.`);commit();projPlace(id);return}
- if(P.f>=c.cost){let sl=(c.spot&&validSlots(id).find(x=>x.id===c.spot))||validSlots(id)[0];
-  if(!sl){sl=SLOTS.find(x=>x.room===c.room&&x.kind===c.slot&&!x.only&&(x.big||c.w<=26));const old=S.items.findIndex(i=>i.slot===sl.id);if(old>=0){const o=S.items[old];toast(`Moved the ${C[o.id].name} into storage to make room`);if(o.by==='You')S.me.store.push(o.id);S.items.splice(old,1)}}
-  S.items.push({slot:sl.id,id,by:'The Kakis'});feed('me',`and the Kakis finished the ${c.name}!`);toast(`The ${c.name} is built! ${c.perk}.`)}
+ if(P.f>=c.cost)finishProj(id);
  else toast(`You chipped in ${n} ${BK} to the ${c.name}`);
  const a=level();if(a>before)lvlToast(a);commit()}
+// put up a fully funded group build (also used when a price drop leaves one already paid for)
+function finishProj(id){const c=C[id];if(S.items.some(i=>i.id===id))return;{let sl=(c.spot&&validSlots(id).find(x=>x.id===c.spot))||validSlots(id)[0];
+  if(!sl){sl=SLOTS.find(x=>x.room===c.room&&x.kind===c.slot&&!x.only&&(x.big||c.w<=26));const old=S.items.findIndex(i=>i.slot===sl.id);if(old>=0){const o=S.items[old];toast(`Moved the ${C[o.id].name} into storage to make room`);if(o.by==='You')S.me.store.push(o.id);S.items.splice(old,1)}}
+  S.items.push({slot:sl.id,id,by:'The Kakis'});feed('me',`and the Kakis finished the ${c.name}!`);toast(`The ${c.name} is built! ${c.perk}.`)}}
 function redeemPerk(id){const p=PERKS.find(x=>x.id===id),m=S.me;if(!p||m.bricks<p.cost)return;
  m.bricks-=p.cost;if(p.game)m.shields=(m.shields||0)+1;redeem(p.name,p.cost,'Kakis perk',!p.game);clearWish('perk:'+id);feed('me',`redeemed ${p.name}`);
  toast(p.game?`Streak shield ready. You have ${m.shields}.`:`Redeemed ${p.name}. The Kakis have been told!`);commit()}
@@ -1168,7 +1170,7 @@ const ACT={
   if(k==='walk'){const a=AV.me;m.act='walk';m.sit=null;if(a)m.loc={room:a.room,x:Math.round(a.seat?a.seat.x:a.x)};save();renderAvatars();renderMe();return}
   if(k==='sit'){const sp=seatsIn(hereOf()).find(x=>!takenBy(x,'me'));if(!sp){toast('Every seat here is taken');return}sitOn(sp.slot,sp.i);return}
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
- authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
+ projfinish:b=>{const l=level();finishProj(b.dataset.id);if(level()>l)lvlToast(level());commit()},authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
  pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast((b.dataset.sp==='dog'?['Woof!','The doodle wags its whole body.','The doodle rolls over for belly rubs.','Fluffy paws on your knees!']:b.dataset.sp==='cat'?['Purrr…','The cat blinks slowly at you.','Mrrp!','The cat weaves between your legs.']:['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'])[Math.floor(Math.random()*4)])},
  climbwall:()=>{if(!UI.placing)rideWall()},
@@ -1204,7 +1206,7 @@ const CFG=window.CLUBHOUSE||{};
 const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const dayOfTs=ts=>{const d=new Date(ts);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const shiftArr=(a,n)=>{a=Array.isArray(a)?a.slice(-7):[];while(a.length<7)a.unshift(0);for(let i=0;i<Math.min(7,Math.max(0,n));i++){a.shift();a.push(0)}return a};
-function blankMe(){return {id:'me',name:'You',skin:'#f1c27d',hair:'#5a3825',shirt:'#2f7dd1',hat:'none',hats:['none'],store:[],bricks:2000,xp:0,steps:0,stepGoal:8000,treat:false,dayStreak:0,weekStreak:0,sessions:0,goal:3,
+function blankMe(){return {id:'me',name:'You',skin:'#f1c27d',hair:'#5a3825',shirt:'#2f7dd1',hat:'none',hats:['none'],store:[],bricks:500,xp:0,steps:0,stepGoal:8000,treat:false,dayStreak:0,weekStreak:0,sessions:0,goal:3,
  mins:[0,0,0,0,0,0,0],cal:[0,0,0,0,0,0,0],kcalAll:0,today:0,recovery:false,freezeUsed:false,log:[],medals:[],red:[],shields:0,wish:null,user:'',room:null,
  pbs:{},claims:[],kudos:0,knockedOn:{},knocks:[],weeks:{},day:today(),week:isoWeek(new Date())}}
 function baseState(){const t=new Date(),o={v:5,dayNum:today(),me:blankMe(),friends:[],items:[],projs:{},ch:null,feed:[]};
