@@ -279,7 +279,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
   <div class="stage" id="stage">
     <div id="placing" hidden></div>
     <svg id="house" viewBox="0 -24 240 222" role="img" aria-label="The Kakis' pixel-art house with rooms, furniture and everyone's housemate characters">
-      <g id="hs"></g><g id="snow" pointer-events="none"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="yard"></g><g id="avs"></g><g id="slots"></g>
+      <g id="hs"></g><g id="snow" pointer-events="none"></g><g id="clk"></g><g id="hit"></g><g id="pets"></g><g id="yard"></g><g id="avs"></g><g id="fx" pointer-events="none"></g><g id="slots"></g>
     </svg>
     <div class="hl" id="hl"></div>
   </div>
@@ -838,6 +838,10 @@ const YARD={
   return r(x+1,b-5,8,5,W)+r(x+2,b-4,6,1,'#ececea')+r(x+1,b-1,1,1,'#e2e2e0')+r(x+7,b-1,1,1,'#e2e2e0')
   +r(x+6,b-9,5,4,W)+r(x+7,b-8,3,3,F)+r(x+6,b-10,1,1,D)+r(x+10,b-10,1,1,D)+r(x+7,b-8,1,1,'#3aa0d8')+r(x+9,b-8,1,1,'#3aa0d8')+r(x+8,b-6,1,1,'#e7a0b0')
   +r(x,b-9,1,5,F)+r(x,b-10,1,1,D)}}};
+// a speech bubble over a pet or the sniper that disappears after 3 seconds
+function sayBubble(el,t,cx,top,k){const key=k||'me';el.querySelectorAll(`:scope > .sb[data-k="${key}"]`).forEach(n=>n.remove());clearTimeout((el._sbT||{})[key]);
+ el.insertAdjacentHTML('beforeend',bubble(t,cx,top).replace('<g class="sb"',`<g class="sb" data-k="${key}"`));el._sbT=el._sbT||{};
+ el._sbT[key]=setTimeout(()=>el.querySelectorAll(`:scope > .sb[data-k="${key}"]`).forEach(n=>n.remove()),3000)}
 function initYard(){const g=$('#yard');if(!g||g.children.length)return;
  Object.entries(YARD).forEach(([k,P])=>{const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','pet');el.setAttribute('data-act','pet');el.dataset.sp=k;
   el.innerHTML=`<title>${P.name}. Tap to pet.</title><g class="cf">${P.svg(0,0)}</g><text class="heart" x="${P.w/2}" y="-15" fill="#ff5c8a" style="font-size:6px" text-anchor="middle">♥</text>`;
@@ -1182,9 +1186,11 @@ const ACT={
   if(k==='walk'){const a=AV.me;m.act='walk';m.sit=null;if(a)m.loc={room:a.room,x:Math.round(a.seat?a.seat.x:a.x)};save();renderAvatars();renderMe();return}
   if(k==='sit'){const sp=seatsIn(hereOf()).find(x=>!takenBy(x,'me'));if(!sp){toast('Every seat here is taken');return}sitOn(sp.slot,sp.i);return}
   const away=hereOf()!==m.room;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe();if(away)toast('Heading to your room to lie on your bed')},
- projfinish:b=>{const l=level();finishProj(b.dataset.id);if(level()>l)lvlToast(level());commit()},ghillie:()=>toast(['The bush is watching. Nothing to see here.','A very quiet bush. Very well armed.','House secure. Carry on.','You did not see me.'][Math.floor(Math.random()*4)]),authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
+ projfinish:b=>{const l=level();finishProj(b.dataset.id);if(level()>l)lvlToast(level());commit()},ghillie:()=>{const g=$('#fx');if(g)sayBubble(g,pick(['Nothing to see here.','House secure.','You did not see me.','I am a bush.']),205,183,'sniper')},authmode:b=>{UI.authMode=b.dataset.m;gate('login')},sport:b=>{UI.sport=b.dataset.s;renderPanel()},
  signout:async()=>{try{await LIVE.sb.auth.signOut()}catch(e){}location.reload()},
- pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);toast((b.dataset.sp==='dog'?['Kylie: Woof!','Kylie wags from head to tail.','Kylie rolls over for belly rubs.','Kylie puts fluffy paws on your knees!']:b.dataset.sp==='cat'?['Loki: Purrr…','Loki blinks slowly at you.','Loki: Mrrp!','Loki weaves between your legs.']:['Purrr…','The cat headbutts your hand.','Mrrp!','The cat rolls over for belly rubs.'])[Math.floor(Math.random()*4)])},
+ pet:b=>{b.classList.add('loved');setTimeout(()=>b.classList.remove('loved'),900);const sp=b.dataset.sp;
+  const L=sp==='dog'?['Woof!','Belly rubs please!','Walkies?','Arf arf!']:sp==='cat'?['Purrr…','Mrrp!','*slow blink*','Feed me, human.']:['Purrr…','Mrrp!','Meow?','*headbutt*'];
+  const P=YARD[sp],w=P?P.w:11,top=sp==='dog'?-15:-11;sayBubble(b,pick(L),w/2,top)},
  climbwall:()=>{if(!UI.placing)rideWall()},
  zip:()=>{if(!UI.placing)rideZip()},
  liebed:()=>{if(UI.placing||UI.zipping)return;const m=S.me;m.act='bed';m.sit=null;m.loc=null;save();renderAvatars();renderMe()},
