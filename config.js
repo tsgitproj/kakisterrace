@@ -2,5 +2,7 @@
 // Both are safe to publish: the database rules (row-level security) decide what anyone can see or change.
 window.CLUBHOUSE = {
   url: 'https://joszcjnhznhzaayzwnvo.supabase.co',
-  key: 'sb_publishable_EGmzaFozV8UishuvMESeYA_AQN590Jg'
+  key: 'sb_publishable_EGmzaFozV8UishuvMESeYA_AQN590Jg',
+  // The iCloud link of the KakiHouse Shortcut (see README, "iPhone sync"). Leave '' until you have it.
+  shortcutUrl: ''
 };
