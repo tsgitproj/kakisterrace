@@ -655,12 +655,13 @@ function drawSlots(){const g=$('#slots'),ban=$('#placing');
  ban.hidden=false;ban.innerHTML=`<span>${c.slot==='side'?`Tap the left or right side of the house for the ${c.name}`:`Pick a glowing spot for your ${c.name}`} ${UI.proj?'(paid for by the Kakis)':UI.free?'(free, it comes from your storage)':`(${BK} ${c.cost})`}</span><button class="sec" data-act="cancel">Cancel</button>`;
 }
 function houseBar(){const sp=spent(),L=level(),nx=LV[L],lo=LV[L-1];
- return `<b class="px">House level ${L}</b><div class="bar"><i style="width:${nx?(sp-lo)/(nx-lo)*100:100}%"></i></div><span>Tap a room or a friend to walk there, a seat to sit, the pool to swim, ${built('climb')?'the rock wall to climb, ':''}${built('zip')?'the flying fox to ride, ':''}or your bed to lie down · ${sp.toLocaleString()} Bricks built${nx?` · ${(nx-sp).toLocaleString()} more opens the ${UNL[L+1]}`:' · everything is open'}</span>`}
+ return `<b class="px">House level ${L}</b><div class="bar"><i style="width:${nx?(sp-lo)/(nx-lo)*100:100}%"></i></div><span>Tap a room, the lawn or a friend to walk there, a seat to sit, the pool to swim, ${built('climb')?'the rock wall to climb, ':''}${built('zip')?'the flying fox to ride, ':''}or your bed to lie down · ${sp.toLocaleString()} Bricks built${nx?` · ${(nx-sp).toLocaleString()} more opens the ${UNL[L+1]}`:' · everything is open'}</span>`}
 
 /* ---------- avatars ---------- */
 const STAIRS={name:'Stairs',x:152,top:74,w:58};
-const place=k=>ROOMS[k]||STAIRS;
-const reachable=k=>k==='stairs'||(ROOMS[k]&&open(k));
+const GARDEN={name:'garden',x:4,top:146,w:230};
+const place=k=>ROOMS[k]||(k==='garden'?GARDEN:STAIRS);
+const reachable=k=>k==='stairs'||k==='garden'||(ROOMS[k]&&open(k));
 const floorY=(k,x)=>k==='stairs'?118-(Math.min(6,Math.max(0,Math.floor((200-(x+4.5))/6)))+1)*6:place(k).top+44;
 const roomX=k=>{const R=place(k);return rnd(R.x+5,R.x+(R.ww||R.w)-14)};
 const roomLabel=k=>{const R=place(k);if(R.priv){const o=ownerOf(k);return !o?'a free room':o.id==='me'?'your room':`${dn(o)}'s room`}return k==='roof'?R.name:'the '+R.name};
@@ -684,10 +685,14 @@ function layout(){
  });
 }
 const ZIP=[25,-16,233,166],ZIPH=24;
-const FLOOR={roof:0,r1:1,r2:1,r3:1,r4:2,r5:2,stairs:2,living:3};
+const FLOOR={roof:0,r1:1,r2:1,r3:1,r4:2,r5:2,stairs:2,living:3,garden:3};
 const SBOT=[196,112],STOP=[157,76],WAY=[[175,168],[201,124],SBOT,STOP,[150,68]],WIX={3:0,2:2,1:4};
 // Waypoints between two spots: down/up the living-room stairs, the middle-floor stairs, or off the steps onto the floor.
-function route(r0,P0,r1,P1){if(P0===P1)return P0===2&&(r0==='stairs')!==(r1==='stairs')?[SBOT]:[];
+const DOOR=[[120,168],[120,180]];
+function route(r0,P0,r1,P1){const g0=r0==='garden',g1=r1==='garden';
+ if(g0||g1){if(g0&&g1)return[];const pts=route0(g0?'living':r0,P0,g1?'living':r1,P1);return g0?[...DOOR.slice().reverse(),...pts]:[...pts,...DOOR]}
+ return route0(r0,P0,r1,P1)}
+function route0(r0,P0,r1,P1){if(P0===P1)return P0===2&&(r0==='stairs')!==(r1==='stairs')?[SBOT]:[];
  const lo=Math.min(WIX[P0],WIX[P1]),hi=Math.max(WIX[P0],WIX[P1]);let pts=WAY.slice(lo,hi+1);if(P0<P1)pts=pts.reverse();
  if(r0==='stairs'&&pts[0]===SBOT&&pts[1]===STOP)pts=pts.slice(1);
  if(r1==='stairs'&&pts[pts.length-1]===SBOT&&pts[pts.length-2]===STOP)pts=pts.slice(0,-1);
@@ -780,7 +785,7 @@ function arrivals(){return;clearTimeout(UI.arrT);if(!S.me.room)return;UI.arrT=se
 function wallHit(){const it=S.items.find(i=>i.id==='climb');if(!it||!SL[it.slot])return '';const sl=SL[it.slot];return `<rect class="seat" data-act="climbwall" x="${sl.x-1}" y="${sl.y}" width="16" height="${174-sl.y}"><title>Climb the wall up to Kaki's Terrace</title></rect>`}
 function zipHit(){return wallHit()+(built('zip')?`<line class="ziphit" data-act="zip" x1="${ZIP[0]}" y1="${ZIP[1]}" x2="${ZIP[2]}" y2="${ZIP[3]}"><title>Ride the flying fox</title></line><rect class="seat" data-act="zip" x="${ZIP[0]-6}" y="${ZIP[1]-6}" width="12" height="41"><title>Ride the flying fox</title></rect>`:'')}
 function drawHit(){const R=Object.keys(ROOMS).filter(k=>k!=='roof'&&open(k)).map(k=>[k,ROOMS[k].x,ROOMS[k].top,ROOMS[k].w,48]);
- R.push(['stairs',152,74,58,48]);if(open('roof'))R.push(['roof',26,-14,188,34]);
+ R.push(['stairs',152,74,58,48]);if(open('roof'))R.push(['roof',26,-14,188,34]);R.push(['garden',0,177,186,21],['garden',219,177,21,21]);
  $('#hit').innerHTML=R.map(([k,x,y,w,h])=>`<rect class="hit" data-room="${k}" x="${x}" y="${y}" width="${w}" height="${h}"><title>Walk to ${esc(roomLabel(k))}</title></rect>`).join('')+'<rect class="hit" data-room="stairs" x="178" y="124" width="32" height="44"><title>Take the stairs up</title></rect>'
   +(S.me.room?`<rect class="seat" data-act="liebed" x="${ROOMS[S.me.room].x+2}" y="${ROOMS[S.me.room].top+30}" width="27" height="14"><title>Lie on your bed</title></rect>`:'')+R.flatMap(([k])=>seatsIn(k)).map(sp=>{const it=S.items.find(x=>x.slot===sp.slot),nm=sp.name||C[it.id].name;return `<rect class="seat" data-act="sit" data-slot="${sp.slot}" data-i="${sp.i}" x="${sp.x-1}" y="${sp.y-15}" width="11" height="16"><title>${sp.swim?'Take a dip in the infinity pool':'Sit on the '+esc(nm)}</title></rect>`}).join('')+zipHit()}
 function rideWall(){const el=$('#avs [data-id="me"]'),it=S.items.find(i=>i.id==='climb');if(!el||UI.zipping||!it)return;
