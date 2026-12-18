@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#1f5f63">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clubhouse</title>
+<title>Kakihouse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -269,7 +269,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);te
 <body>
 <header class="band"><div class="wrap">
   <div>
-    <h1>Clubhouse</h1>
+    <h1>Kakihouse</h1>
     <p>Train, hit your goals and build a cosy house with your Kakis.</p>
   </div>
   <div class="day"><span class="chip" id="dayc">Today</span><button class="sec" data-act="signout" id="outb" hidden>Sign out</button></div>
@@ -758,7 +758,7 @@ function onbHouse(){let s=r(22,16,196,4,'#6b4a2e')+'<polygon points="22,20 120,4
 function renderOnb(){const o=$('#onb');if(S.me.room){o.hidden=true;return}
  const typing=document.activeElement&&document.activeElement.id==='u-name';o.hidden=false;
  const tiles=onbHouse();
- o.innerHTML=`<div class="onb card" role="dialog" aria-modal="true" aria-labelledby="onbt"><h2 id="onbt">Welcome to the Clubhouse</h2>
+ o.innerHTML=`<div class="onb card" role="dialog" aria-modal="true" aria-labelledby="onbt"><h2 id="onbt">Welcome to the Kakihouse</h2>
  <p>Pick a username and claim a room. Rooms are first come, first served, and the one you claim is yours for good, with your name on it.</p>
  <label for="u-name">Username</label><input id="u-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="e.g. trailblazer" value="${esc(UI.uname||'')}"><small id="u-msg" class="${uValid()?'ok':''}">${uMsg()}</small>
  <h3 style="margin-top:18px">Choose your room</h3><p class="small" style="margin:0 0 8px">Tap a vacant room in the house.</p>${tiles}
@@ -1303,7 +1303,7 @@ function refreshView(){const ae=document.activeElement,inP=ae&&ae.closest&&ae.cl
  if(!S.me.room)renderOnb();if(!inMe)renderMe();if(!inP&&!UI.gift)renderPanel()}
 // Live updates: Supabase pushes each change. If that channel isn't connected, check every 3 seconds instead.
 function liveDot(){const b=$('#dayc');if(!b)return;b.classList.toggle('live',LIVE.rt==='SUBSCRIBED');b.classList.toggle('poll',LIVE.rt!=='SUBSCRIBED');
- b.title=LIVE.rt==='SUBSCRIBED'?'Live: changes from the Kakis show up straight away':'Live updates are not connected, so the Clubhouse checks for changes every few seconds'}
+ b.title=LIVE.rt==='SUBSCRIBED'?'Live: changes from the Kakis show up straight away':'Live updates are not connected, so the Kakihouse checks for changes every few seconds'}
 async function subscribe(){
  const join=async()=>{try{const {data}=await LIVE.sb.auth.getSession();if(data&&data.session)await LIVE.sb.realtime.setAuth(data.session.access_token)}catch(e){}
   if(LIVE.ch){try{LIVE.sb.removeChannel(LIVE.ch)}catch(e){}}
@@ -1363,23 +1363,23 @@ function checkCh(){if(S.ch&&S.ch.p>=S.ch.g&&S.me.chDone!==S.ch.week){S.me.chDone
 
 /* sign-in */
 function gate(kind,note){const g=$('#auth');$('#outb').hidden=!(kind==='outsider');
- if(kind==='setup')g.innerHTML=`<div class="onb card"><h2>Almost ready</h2><p>This copy of the Clubhouse isn't connected to its database yet. The host needs to put the Supabase project URL and publishable key in <code>config.js</code>.</p></div>`;
- else if(kind==='login'){const nw=UI.authMode==='new';g.innerHTML=`<form class="onb card" id="loginf"><h2>Welcome to the Clubhouse</h2>
-  <div class="seg" role="group" aria-label="Sign in or join"><button type="button" class="${nw?'':'on'}" aria-pressed="${!nw}" data-act="authmode" data-m="in">I'm a Kaki</button><button type="button" class="${nw?'on':''}" aria-pressed="${nw}" data-act="authmode" data-m="new">Join the Clubhouse</button></div>
+ if(kind==='setup')g.innerHTML=`<div class="onb card"><h2>Almost ready</h2><p>This copy of the Kakihouse isn't connected to its database yet. The host needs to put the Supabase project URL and publishable key in <code>config.js</code>.</p></div>`;
+ else if(kind==='login'){const nw=UI.authMode==='new';g.innerHTML=`<form class="onb card" id="loginf"><h2>Welcome to the Kakihouse</h2>
+  <div class="seg" role="group" aria-label="Sign in or join"><button type="button" class="${nw?'':'on'}" aria-pressed="${!nw}" data-act="authmode" data-m="in">I'm a Kaki</button><button type="button" class="${nw?'on':''}" aria-pressed="${nw}" data-act="authmode" data-m="new">Join the Kakihouse</button></div>
   <p>${nw?'First time here? Enter the club password your host shared, then your email and a password of your own. You\'ll use those two to sign in from now on.':'Sign in with your email and your own password.'}</p>
   ${nw?`<label for="l-club">Club password</label><input id="l-club" type="password" autocomplete="off" required value="${esc(UI.club||'')}">`:''}
   <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(UI.email||'')}">
   <label for="l-pw">${nw?'Choose your password':'Your password'}</label><input id="l-pw" type="password" autocomplete="${nw?'new-password':'current-password'}" required minlength="6">
   ${nw?'<small>At least 6 characters. Only you need to know this one.</small>':''}
-  <small id="l-msg">${note||''}</small><button type="submit" id="l-go">${nw?'Join the Clubhouse':'Sign in'}</button></form>`;
+  <small id="l-msg">${note||''}</small><button type="submit" id="l-go">${nw?'Join the Kakihouse':'Sign in'}</button></form>`;
   const f=$(nw?'#l-club':(UI.email?'#l-pw':'#l-email'));if(f)f.focus()}
  else if(kind==='outsider')g.innerHTML=`<form class="onb card" id="joinf"><h2>One more step</h2><p>You're signed in as ${esc(LIVE.email)}. Enter the club password your host shared to move in.</p>
   <label for="j-club">Club password</label><input id="j-club" type="password" autocomplete="off" required><small id="j-msg">${note||''}</small>
-  <button type="submit">Join the Clubhouse</button><button type="button" class="sec" data-act="signout" style="margin-top:8px">Sign out</button></form>`;
- else if(kind==='error')g.innerHTML=`<div class="onb card"><h2>Can't reach the Clubhouse</h2><p>${esc(note||'Check your connection and try again.')}</p><button onclick="location.reload()">Try again</button></div>`;
+  <button type="submit">Join the Kakihouse</button><button type="button" class="sec" data-act="signout" style="margin-top:8px">Sign out</button></form>`;
+ else if(kind==='error')g.innerHTML=`<div class="onb card"><h2>Can't reach the Kakihouse</h2><p>${esc(note||'Check your connection and try again.')}</p><button onclick="location.reload()">Try again</button></div>`;
  else g.innerHTML=''}
 const authMsg=(id,t)=>{const m=$(id);if(m)m.innerHTML=`<span class="err">${t}</span>`};
-const authErr=m=>/invalid login/i.test(m)?'That email and password don\'t match. New here? Choose "Join the Clubhouse".':/already registered|already exists/i.test(m)?'That email already has an account. Choose "I\'m a Kaki" to sign in.':/rate limit|too many/i.test(m)?'Too many tries just now. Wait a few minutes and try again.':/password/i.test(m)&&/6|short|weak/i.test(m)?'Pick a password with at least 6 characters.':esc(m);
+const authErr=m=>/invalid login/i.test(m)?'That email and password don\'t match. New here? Choose "Join the Kakihouse".':/already registered|already exists/i.test(m)?'That email already has an account. Choose "I\'m a Kaki" to sign in.':/rate limit|too many/i.test(m)?'Too many tries just now. Wait a few minutes and try again.':/password/i.test(m)&&/6|short|weak/i.test(m)?'Pick a password with at least 6 characters.':esc(m);
 document.addEventListener('submit',async e=>{const id=e.target.id;if(id!=='loginf'&&id!=='joinf')return;e.preventDefault();e.stopImmediatePropagation();
  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;const done=()=>{btn.disabled=false};
  if(id==='joinf'){const code=$('#j-club').value;const {data,error}=await LIVE.sb.rpc('join_club',{code});if(error){authMsg('#j-msg',esc(error.message));return done()}

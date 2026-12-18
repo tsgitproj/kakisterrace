@@ -1,4 +1,4 @@
--- Clubhouse: run this once in Supabase → SQL Editor → New query → Run.
+-- Kakihouse: run this once in Supabase → SQL Editor → New query → Run.
 -- Safe to re-run: it only creates what is missing and replaces functions.
 
 -- 1. Who may play. Filled in automatically when someone joins with the club password (section 7).
@@ -192,7 +192,7 @@ declare pid uuid; n numeric;
 begin
   select player_id into pid from public.sync_tokens
    where token_hash = encode(sha256(convert_to(coalesce(token, ''), 'UTF8')), 'hex');
-  if pid is null then return 'Unknown sync code. Set up the iPhone sync again in the Clubhouse.'; end if;
+  if pid is null then return 'Unknown sync code. Set up the iPhone sync again in the Kakihouse.'; end if;
   begin n := round(nullif(regexp_replace(split_part(coalesce(steps, ''), '.', 1), '[^0-9]', '', 'g'), '')::numeric);
   exception when others then n := null; end;
   if n is not null and (n < 0 or n > 200000) then n := null; end if;
@@ -202,7 +202,7 @@ begin
          updated_at = now()
    where id = pid;
   update public.sync_tokens set last_sync = now() where player_id = pid;
-  return 'Synced to the Clubhouse' || coalesce(': ' || n || ' steps', '');
+  return 'Synced to the Kakihouse' || coalesce(': ' || n || ' steps', '');
 end $$;
 grant execute on function public.new_sync_token() to authenticated;
 grant execute on function public.health_sync(text, text, text) to anon, authenticated;
