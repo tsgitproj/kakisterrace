@@ -1,4 +1,4 @@
-# Kakihouse
+# KakiHouse
 
 A cosy co-op fitness game for a small group of friends (the Kakis). Log workouts, steps
 and personal bests to earn Bricks, then spend them on a shared pixel-art house with
@@ -41,7 +41,7 @@ It runs entirely on free tiers:
 
 Send them the app link and the club password. Each Kaki:
 
-1. Taps **Join the Kakihouse**.
+1. Taps **Join the KakiHouse**.
 2. Enters the club password, their email and a password of their own.
 3. Picks a username and claims a room (first come, first served).
 

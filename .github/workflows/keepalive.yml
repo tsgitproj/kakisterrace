@@ -1,5 +1,5 @@
 # Free Supabase projects pause after 7 days without activity. This pings the
-# database once a day so the Kakihouse stays awake even in a quiet week.
+# database once a day so the KakiHouse stays awake even in a quiet week.
 name: Keep Supabase awake
 on:
   schedule:
