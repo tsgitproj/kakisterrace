@@ -50,24 +50,24 @@ On a phone, "Add to Home Screen" makes it feel like an app.
 
 ## iPhone sync (optional)
 
-Each Kaki's iPhone can send today's steps plus runs and gym sessions from Apple Health every night. You build the Shortcut once and share its link; nobody else builds anything.
+Each Kaki's iPhone can send today's step count from Apple Health every night. You build the Shortcut once and share its link; nobody else builds anything. (Shortcuts cannot read workouts back out of Health, so runs and gym sessions are still logged in the app.)
 
-**Build the Shortcut (host, once, about 10 minutes).** In the Shortcuts app tap **+**, name it **KakiHouse**, and add these actions in order:
+**Build the Shortcut (host, once).** In the Shortcuts app tap **+**, rename it **KakiHouse**, and add, in this order:
 
-1. **Text**: leave it empty. Later, in the Shortcut's settings (ⓘ), add an **Import Question** on this Text: "Paste your KakiHouse sync code". Each Kaki answers it when they add the Shortcut.
-2. **Set Variable** `Code` to the Text.
-3. **Find Health Samples** where Type is **Steps** and Start Date is **Today**, Group By **Day**, Limit 1. Then **Get Details of Health Samples** → **Value**. Then **Set Variable** `Steps`.
-4. **Find Health Samples** where Type is **Workouts** and Start Date is **Today**.
-5. **Repeat with Each** item: add a **Text** action with `Repeat Item`'s **Type**, a semicolon, its **Duration**, a semicolon, its **Start Date** (for example `Running;32 min;18 Dec 2026 at 07:00`). End Repeat.
-6. **Combine Text** (Repeat Results) with **New Lines**. Then **Set Variable** `Workouts`.
-7. **Get Contents of URL**: `https://joszcjnhznhzaayzwnvo.supabase.co/rest/v1/rpc/health_sync`. Method **POST**. Headers: `apikey` = the publishable key from `config.js`, and `Content-Type` = `application/json`. Request Body **JSON** with three Text fields: `token` = Code, `steps` = Steps, `workouts` = Workouts.
-8. **Show Notification** with the Contents of URL (it says "Synced to the KakiHouse: … steps").
+1. **Text**: your own sync code for testing (Log tab → *iPhone: sync your steps automatically* → **Get my sync code**).
+2. **Set Variable** `Code` (to Text).
+3. **Find Health Samples**: Type is **Steps**, Start Date **is today**, Group by **Day**, Limit on, 1.
+4. **Get Details of Health Samples**: **Value**. Then **Set Variable** `Steps` (to Value).
+5. **Get Contents of URL**: `https://joszcjnhznhzaayzwnvo.supabase.co/rest/v1/rpc/health_sync` (no trailing space). Method **POST**. One header: `apikey` = the publishable key from `config.js`. Request Body **JSON**: `token` = variable Code, `steps` = variable Steps (keys all lowercase, no spaces).
+6. **Show Notification** with Contents of URL.
 
-Run it once yourself (allow Health access) with your own code. Then tap **Share → Copy iCloud Link** and put that link in `config.js` as `shortcutUrl`. The app's Log tab then shows an **Add the KakiHouse Shortcut** button.
+Run it: it should say "Synced to the KakiHouse: … steps". A 404 means a typo in the URL or the body keys, or Method is not POST.
 
-**For each Kaki.** Log tab → *iPhone: sync steps & workouts automatically* → **Get my sync code** → **Copy** → open the Shortcut link → **Add Shortcut** and paste the code → in Shortcuts, **Automation → + → Time of Day**, 9:00 PM, Daily, **Run Immediately**, choose KakiHouse.
+Then clear your code from the Text action, open the Shortcut's details (ⓘ) → **Setup** → **Add Question** on that Text: "Paste your KakiHouse sync code", with no default answer. Tap **Share → Copy iCloud Link** and put the link in `config.js` as `shortcutUrl`; the Log tab then shows an **Add the KakiHouse Shortcut** button.
 
-Walks are skipped (steps already count them); runs are logged as Run, anything else as Gym. Repeats are ignored, so running it twice is harmless. A sync code is like a password for that one Kaki's sync: getting a new code turns off the old one. If the sync says "Unknown sync code", re-run `supabase/schema.sql` in the SQL Editor (it is safe to run again).
+**For each Kaki.** Log tab → *iPhone: sync your steps automatically* → **Get my sync code** → **Copy** → open the Shortcut link → **Add Shortcut** and paste the code → in Shortcuts, **Automation → + → Time of Day**, 9:00 PM, Daily, **Run Immediately**, choose KakiHouse.
+
+A sync code is like a password for that one Kaki's sync: getting a new code turns off the old one. If the sync says "Unknown sync code", get a new code and re-add the Shortcut.
 
 ## Good to know
 
