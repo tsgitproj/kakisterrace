@@ -1250,15 +1250,18 @@ function friendFromRow(r){const d=r.data||{},gap=Math.max(0,S.dayNum-(d.day||S.d
 // compare house data whatever order the database keeps its keys in
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 function hangJisoo(){if(!S.me.room)return;const F=S.hflags||{};
- if(!F.ctable){S.hflags={...(S.hflags||{}),ctable:1};if(!S.items.some(i=>i.id==='ctable')){const sl=['living-f4','living-f5'].find(k=>!S.items.some(i=>i.slot===k));if(sl)S.items.push({slot:sl,id:'ctable',by:'The Kakis'})}}
- if(F.jisoo){save();return}S.hflags={...(S.hflags||{}),jisoo:1};
+ const starter=i=>i.by==='The Kakis'||i.by==='The crew';
+ if(!F.nolamp){S.hflags={...(S.hflags||{}),nolamp:1};S.items=S.items.filter(i=>!(i.id==='lamp'&&i.slot==='living-f3'&&starter(i)));
+  const t=S.items.find(i=>i.id==='ctable'&&starter(i));if(t&&t.slot!=='living-f3'&&!S.items.some(i=>i.slot==='living-f3'))t.slot='living-f3'}
+ if(!F.ctable){S.hflags={...(S.hflags||{}),ctable:1};if(!S.items.some(i=>i.id==='ctable')){const sl=['living-f3','living-f4','living-f5'].find(k=>!S.items.some(i=>i.slot===k));if(sl)S.items.push({slot:sl,id:'ctable',by:'The Kakis'})}}
+ if((S.hflags||{}).jisoo){save();return}S.hflags={...(S.hflags||{}),jisoo:1};
  if(!S.items.some(i=>i.id==='jisoo')){const sl=['living-w1','living-w3','living-w2'].find(k=>!S.items.some(i=>i.slot===k));if(sl){S.items.push({slot:sl,id:'jisoo',by:'The Kakis'});feed('me','hung a Jisoo poster in the Living room')}}
  save()}
 function houseOut(){const me=S.me.user||'You',sw=n=>n==='You'?me:n;
  return {items:S.items.map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})})),
   projs:Object.fromEntries(Object.entries(S.projs).map(([k,P])=>[k,{...P,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}])),ch:S.ch,...(Object.keys(S.hflags||{}).length?{flags:S.hflags}:{})}}
 function applyHouse(d){d=d||{};const me=S.me.user,sw=n=>me&&n===me?'You':n;
- S.items=(d.items||[{slot:'living-f2',id:'sofa',by:'The Kakis'},{slot:'living-f3',id:'lamp',by:'The Kakis'},{slot:'living-f1',id:'plant',by:'The Kakis'}]).filter(i=>C[i.id]&&SL[i.slot]).map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})}));
+ S.items=(d.items||[{slot:'living-f2',id:'sofa',by:'The Kakis'},{slot:'living-f1',id:'plant',by:'The Kakis'}]).filter(i=>C[i.id]&&SL[i.slot]).map(i=>({...i,by:sw(i.by),...(i.gift?{gift:sw(i.gift)}:{})}));
  S.projs={};CAT.filter(c=>c.kind==='project').forEach(c=>{const P=(d.projs||{})[c.id]||{f:0,by:{}};S.projs[c.id]={...P,f:P.f||0,by:Object.fromEntries(Object.entries(P.by||{}).map(([n,v])=>[sw(n),v]))}});
  S.ch=d.ch||null;S.hflags={...(d.flags||{})}}
 function mergeHouse(b,m,t){b=b||{};t=t||{};const key=i=>i.slot+'|'+i.id,bi=new Map((b.items||[]).map(i=>[key(i),i])),mi=new Map((m.items||[]).map(i=>[key(i),i]));
