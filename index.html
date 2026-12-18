@@ -377,6 +377,7 @@ const CAT=[
  {id:'lamp',name:'Floor lamp',kind:'decor',slot:'floor',cost:60,w:12},
  {id:'chair',name:'Comfy chair',kind:'decor',slot:'floor',cost:50,w:11},
  {id:'beanbag',name:'Beanbag',kind:'decor',slot:'floor',cost:70,w:14},
+ {id:'ctable',name:'Coffee table & bubble tea',kind:'decor',slot:'floor',cost:60,w:22},
  {id:'shelf',name:'Bookshelf',kind:'decor',slot:'floor',cost:120,w:16},
  {id:'sofa',name:'Cosy sofa',kind:'decor',slot:'floor',cost:150,w:26},
  {id:'tv',name:'Telly',kind:'decor',slot:'floor',cost:180,w:22},
@@ -433,6 +434,11 @@ const SPR={
  painting:(x,t)=>r(x,t,16,13,'#c08a3e')+r(x+1,t+1,14,11,'#9ad7f0')+`<polygon points="${x+2},${t+10} ${x+7},${t+4} ${x+12},${t+10}" fill="#7a8a99"/>`+r(x+6,t+4,2,1,'#fff')+r(x+1,t+9,14,3,'#4fae5a')+`<circle cx="${x+12}" cy="${t+4}" r="1.6" fill="#ffd23f"/>`,
  neon:(x,t)=>r(x,t+2,18,10,'#1d1d2b')+r(x+2,t+4,2,6,'#ff5c8a')+r(x+4,t+8,3,2,'#ff5c8a')+r(x+9,t+4,2,6,'#4bc6e6')+r(x+12,t+4,4,2,'#ffd23f')+r(x+13,t+6,2,4,'#ffd23f'),
  chair:(x,b)=>chair(x+14,b),
+ ctable:(x,b)=>{const W='#8a5a3b',T='#b07a4f',L='#c9925f';
+  return r(x+1,b-7,22,2,L)+r(x+1,b-5,22,1,T)+r(x+2,b-4,2,4,W)+r(x+20,b-4,2,4,W)+r(x+4,b-2,16,1,'#00000018')
+  +r(x+14,b-15,5,8,'#e9d3b4')+r(x+14,b-13,5,6,'#c99466')+[[14,8],[16,8],[18,8],[15,9],[17,9],[14,10],[16,10],[18,10],[15,11]].map(([dx,dy])=>r(x+dx,b-dy,1,1,dy%2?'#3a2418':'#1f140e')).join('')
+  +r(x+13,b-16,7,1,'#f7f1e6')+r(x+14,b-17,5,1,'#f7f1e6')+r(x+17,b-22,1,6,'#ff5c8a')+r(x+14,b-7,5,0.6,'#ffffff55')
+  +r(x+5,b-8,6,1,'#ffd23f')+r(x+6,b-9,4,1,'#ffe27a')},
  beanbag:(x,b)=>`<ellipse cx="${x+7}" cy="${b-5}" rx="7" ry="5" fill="#ff7a59"/><ellipse cx="${x+6}" cy="${b-7}" rx="3" ry="1.5" fill="#ffa58a"/>`,
  arcade:(x,b)=>r(x,b-28,14,28,'#2f3a8f')+r(x+1,b-27,12,3,'#ffd23f')+r(x+2,b-22,10,8,'#111')+r(x+3,b-21,8,6,'#7fd37a')+r(x+5,b-19,2,2,'#ffd23f')+r(x,b-13,14,3,'#3d4aa8')+r(x+3,b-13,1,2,'#ff5c8a')+r(x+8,b-12,3,1,'#ffd23f')+r(x+1,b-9,12,9,'#26307a'),
  mats:(x,b)=>r(x,b-2,24,2,'#7fd37a')+r(x+1,b-3,22,1,'#9fe39a')+r(x+2,b-11,4,9,'#ff5c8a')+r(x+3,b-11,2,1,'#ffa0bd')+r(x+7,b-9,3,7,'#4bc6e6')+`<circle cx="${x+18}" cy="${b-7}" r="5" fill="#ffd23f"/>`+r(x+16,b-10,2,1,'#fff3b0'),
@@ -1243,7 +1249,9 @@ function friendFromRow(r){const d=r.data||{},gap=Math.max(0,S.dayNum-(d.day||S.d
 /* house <-> state. Inside the app your own name is 'You'; on the server it is your username. */
 // compare house data whatever order the database keeps its keys in
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
-function hangJisoo(){if(!S.me.room||(S.hflags||{}).jisoo)return;S.hflags={...(S.hflags||{}),jisoo:1};
+function hangJisoo(){if(!S.me.room)return;const F=S.hflags||{};
+ if(!F.ctable){S.hflags={...(S.hflags||{}),ctable:1};if(!S.items.some(i=>i.id==='ctable')){const sl=['living-f4','living-f5'].find(k=>!S.items.some(i=>i.slot===k));if(sl)S.items.push({slot:sl,id:'ctable',by:'The Kakis'})}}
+ if(F.jisoo){save();return}S.hflags={...(S.hflags||{}),jisoo:1};
  if(!S.items.some(i=>i.id==='jisoo')){const sl=['living-w1','living-w3','living-w2'].find(k=>!S.items.some(i=>i.slot===k));if(sl){S.items.push({slot:sl,id:'jisoo',by:'The Kakis'});feed('me','hung a Jisoo poster in the Living room')}}
  save()}
 function houseOut(){const me=S.me.user||'You',sw=n=>n==='You'?me:n;
