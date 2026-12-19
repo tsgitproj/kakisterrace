@@ -998,7 +998,7 @@ function syncCard(){const u=CFG.shortcutUrl,c=UI.scode;
    <li>${c?`Your sync code is ready. Copy it:`:`Get your personal sync code.`}
     ${c?`<span class="say"><label class="sr" for="sync-c">Your sync code</label><input id="sync-c" readonly value="${esc(c)}"><button type="button" data-act="hcopy">Copy</button></span>`:`<br><button type="button" class="sec" data-act="hcode">Get my sync code</button>`}</li>
    <li>${u?`<a class="btnl" href="${esc(u)}" target="_blank" rel="noopener">Add the KakiHouse Shortcut</a>`:'Open the KakiHouse Shortcut link from your host'} on your iPhone, tap <b>Add Shortcut</b> and paste your code when it asks.</li>
-   <li>In Shortcuts, open <b>Automation</b> → <b>+</b> → <b>Time of Day</b>, pick 10:00 AM, <b>Daily</b>, <b>Run Immediately</b>, then choose the KakiHouse Shortcut. Do it once more for <b>10:00 PM</b>.</li>
+   <li>In Shortcuts, open <b>Automation</b> → <b>+</b> (or <b>New Automation</b>) → <b>Time of Day</b>, pick 11:00 AM, <b>Daily</b>, <b>Run Immediately</b>, then choose the KakiHouse Shortcut. Do it once more for <b>10:00 PM</b>.</li>
   </ol>
   <p class="hint">Twice a day it sends today's steps so far from Apple Health; the count only ever goes up. Log runs and gym sessions above as usual. Getting a new code turns off the old one.</p></details>`}
 function wPrev(){const el=$('#w-prev');if(!el)return;const sp=UI.sport,s=score(sp,+UI.min,+UI.hr||0,UI.int);let info='';
