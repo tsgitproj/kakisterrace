@@ -65,7 +65,7 @@ Run it: it should say "Synced to the KakiHouse: … steps". A 404 means a typo i
 
 Then clear your code from the Text action, open the Shortcut's details (ⓘ) → **Setup** → **Add Question** on that Text: "Paste your KakiHouse sync code", with no default answer. Tap **Share → Copy iCloud Link** and put the link in `config.js` as `shortcutUrl`; the Log tab then shows an **Add the KakiHouse Shortcut** button.
 
-**For each Kaki.** Log tab → *iPhone: sync your steps automatically* → **Get my sync code** → **Copy** → open the Shortcut link → **Add Shortcut** and paste the code → in Shortcuts, **Automation → + → Time of Day**, 9:00 PM, Daily, **Run Immediately**, choose KakiHouse.
+**For each Kaki.** Log tab → *iPhone: sync your steps automatically* → **Get my sync code** → **Copy** → open the Shortcut link → **Add Shortcut** and paste the code → in Shortcuts, **Automation → + → Time of Day**, 10:00 AM, Daily, **Run Immediately**, choose KakiHouse; then add a second one the same way for 10:00 PM.
 
 A sync code is like a password for that one Kaki's sync: getting a new code turns off the old one. If the sync says "Unknown sync code", get a new code and re-add the Shortcut.
 
