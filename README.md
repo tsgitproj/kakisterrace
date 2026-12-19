@@ -50,7 +50,7 @@ On a phone, "Add to Home Screen" makes it feel like an app.
 
 ## iPhone sync (optional)
 
-Each Kaki's iPhone can send today's step count from Apple Health every night. You build the Shortcut once and share its link; nobody else builds anything. (Shortcuts cannot read workouts back out of Health, so runs and gym sessions are still logged in the app.)
+Each Kaki's iPhone can send today's step count from Apple Health twice a day (10 AM and 10 PM). You build the Shortcut once and share its link; nobody else builds anything. (Shortcuts cannot read workouts back out of Health, so runs and gym sessions are still logged in the app.)
 
 **Build the Shortcut (host, once).** In the Shortcuts app tap **+**, rename it **KakiHouse**, and add, in this order:
 
